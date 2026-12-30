@@ -202,7 +202,7 @@ transition-duration:.01ms !important;scroll-behavior:auto !important}
   <h1 class="reveal in">Print to your Wi-Fi printer.<br><span class="o">No ads. No cloud.</span></h1>
   <p class="lede reveal in">Your printer's own app is buggy. The third-party app shows ads.
   PrintBridge is the third option: a tiny Linux app with a <b>graphical setup</b> that
-  sends PDFs and photos straight to your printer — from the laptop, phone or iPad.</p>
+  sends PDFs and photos straight to your printer — from the laptop or any other device.</p>
   <div class="hero-cta reveal in">
     <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download for Linux (.deb)</a>
     <a class="btn ghost" href="https://github.com/surya-alluri/printbridge">View on GitHub</a>
@@ -256,7 +256,7 @@ transition-duration:.01ms !important;scroll-behavior:auto !important}
       <p>Live job status from the printer, cancel, ink levels when the printer reports them, and plain-English errors with fix hints.</p></div>
     <div class="card reveal"><span class="ico">★</span><h3>Presets</h3>
       <p>“Exam notes · B/W duplex”, “Photo · glossy 4×6” — save your own one-tap settings. Last-used settings are remembered.</p></div>
-    <div class="card reveal d1"><span class="ico">▦</span><h3>Print from iPad &amp; phone</h3>
+    <div class="card reveal d1"><span class="ico">▦</span><h3>Print from any device</h3>
       <p>Optional home-Wi-Fi access with a PIN. Open PrintBridge in Safari, add to home screen, print. No app install.</p></div>
     <div class="card reveal d2"><span class="ico">⬢</span><h3>Private by design</h3>
       <p>Files go device → PrintBridge → printer, all inside your network. Uploads auto-delete. No telemetry, ever.</p></div>
@@ -275,9 +275,9 @@ transition-duration:.01ms !important;scroll-behavior:auto !important}
     <div class="step reveal"><span class="n">1</span><h3>Install graphically</h3>
       <p>Download the .deb, double-click, Install. Open PrintBridge from your app menu.</p></div>
     <div class="step reveal d1"><span class="n">2</span><h3>Setup wizard</h3>
-      <p>It finds your printer, you pick it, print a test page, choose phone/iPad access. Done.</p></div>
+      <p>It finds your printer, you pick it, print a test page, choose device access. Done.</p></div>
     <div class="step reveal d2"><span class="n">3</span><h3>Print from anywhere at home</h3>
-      <p>Drop a file on the laptop, or open PrintBridge on your iPad. The job goes straight to the printer.</p></div>
+      <p>Drop a file on the laptop, or open PrintBridge on another device. The job goes straight to the printer.</p></div>
   </div>
 </div></section>
 
@@ -290,8 +290,8 @@ transition-duration:.01ms !important;scroll-behavior:auto !important}
     <tr><td>Ads</td><td class="yes">None</td><td class="no">Yes / pay to remove</td><td class="mid">Promotions</td></tr>
     <tr><td>File uploaded to cloud</td><td class="yes">Never</td><td class="mid">Depends</td><td class="mid">Often</td></tr>
     <tr><td>Account required</td><td class="yes">No</td><td class="mid">Sometimes</td><td class="no">Usually</td></tr>
-    <tr><td>Print from Linux</td><td class="yes">Yes — native</td><td class="no">Phone only</td><td class="no">Rarely</td></tr>
-    <tr><td>Print from iPad/phone</td><td class="yes">Browser, no install</td><td class="yes">App</td><td class="yes">App</td></tr>
+    <tr><td>Print from Linux</td><td class="yes">Yes — native</td><td class="no">Mobile only</td><td class="no">Rarely</td></tr>
+    <tr><td>Print from other devices</td><td class="yes">Browser, no install</td><td class="yes">App</td><td class="yes">App</td></tr>
     <tr><td>RAM / size</td><td class="yes">~12 MB / 8 MB</td><td class="mid">—</td><td class="no">Heavy</td></tr>
     <tr><td>Cloud drive / email login</td><td class="no">No — by design</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
     <tr><td>Scanning</td><td class="mid">Roadmap</td><td class="no">No</td><td class="yes">Yes</td></tr>
@@ -335,7 +335,7 @@ transition-duration:.01ms !important;scroll-behavior:auto !important}
     work through a one-time CUPS driver setup, with guidance inside PrintBridge.</p></details>
   <details class="reveal"><summary>Why does it open in my browser?</summary>
     <p>That is the interface — it keeps PrintBridge tiny (~12 MB RAM), works identically on
-    the laptop and your iPad, and needs no app store. It is served locally by PrintBridge
+    the laptop and your other devices, and needs no app store. It is served locally by PrintBridge
     itself, not from the internet.</p></details>
   <details class="reveal"><summary>Can it scan?</summary>
     <p>Not yet. Scanning via eSCL/AirScan is on the roadmap. Printing is the current mission.</p></details>
@@ -381,7 +381,7 @@ document.querySelectorAll("[data-count]").forEach(el => {
 
 /* marquee */
 const words = ["No ads","No cloud","No account","Page preview","Exact pages","Duplex aware",
-  "iPad printing","~12 MB RAM","Open source","Graphical setup","Files stay home"];
+  "Print from any device","~12 MB RAM","Open source","Graphical setup","Files stay home"];
 const seq = words.map(w => `<span><b>⎙</b> ${w}</span>`).join("");
 document.getElementById("marquee-track").innerHTML = seq + seq;
 
