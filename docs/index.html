@@ -259,7 +259,7 @@ noscript .ns{display:block;background:var(--orgbg);border-bottom:1.5px solid var
 <noscript><div class="ns">PrintBridge itself needs no account and no cloud — this page works best with JavaScript for the live demo.</div></noscript>
 <header><div class="wrap nav">
 <a class="brand" href="#top"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f4f1ea"/><path d="M18 10h28v12H18zM12 24h40v20H12z" fill="none" stroke="#141414" stroke-width="4"/><path d="M20 38h24v16H20z" fill="#fffdf9" stroke="#141414" stroke-width="4"/><circle cx="46" cy="30" r="3.5" fill="#e4572e"/></svg><span>PrintBridge<small>MADE BY SURYA ALLURI</small></span></a>
-<nav aria-label="Sections"><a href="#privacy">Privacy</a><a href="#how">How</a><a href="#features">Features</a></nav>
+<nav aria-label="Sections"><a href="#privacy">Privacy</a><a href="#how">How</a><a href="#features">Features</a><a href="#compare">Compare</a><a href="#install">Install</a></nav>
 <a class="btn sm pri" href="https://github.com/surya-alluri/printbridge/releases/latest">Download</a>
 </div></header>
 <main id="top">
@@ -329,6 +329,37 @@ noscript .ns{display:block;background:var(--orgbg);border-bottom:1.5px solid var
 </div>
 <div class="ctas rv" style="margin-top:38px"><a class="btn pri" href="https://github.com/surya-alluri/printbridge/releases/latest">Get PrintBridge</a><a class="btn" href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Read the full guide</a></div>
 </div></section>
+<section class="alt" id="compare"><div class="wrap">
+<div class="sec-h rv"><p class="kick">Compare</p><h2>How it stacks up against the usual ways.</h2></div>
+<div class="rv" style="overflow-x:auto"><table class="tbl">
+<thead><tr><th>Way to print</th><th>Ads</th><th>Cloud upload</th><th>Exact pages</th><th>Works from devices</th><th>Cost</th></tr></thead>
+<tbody>
+<tr class="me"><td data-l="Way">PrintBridge</td><td data-l="Ads"><span class="yes">None</span></td><td data-l="Cloud"><span class="yes">Never</span></td><td data-l="Exact pages"><span class="yes">Tick any pages</span></td><td data-l="Devices"><span class="yes">Browser + PIN</span></td><td data-l="Cost">Free, open source</td></tr>
+<tr><td data-l="Way">Printer maker's app</td><td data-l="Ads">Upsells</td><td data-l="Cloud">Often</td><td data-l="Exact pages">Ranges at best</td><td data-l="Devices">App install</td><td data-l="Cost">Free, buggy</td></tr>
+<tr><td data-l="Way">Third-party print app</td><td data-l="Ads"><span class="no2">Full-screen ads</span></td><td data-l="Cloud">Sometimes</td><td data-l="Exact pages">Limited</td><td data-l="Devices">App install</td><td data-l="Cost">Ads or subscription</td></tr>
+<tr><td data-l="Way">Cloud print service</td><td data-l="Ads">None</td><td data-l="Cloud"><span class="no2">Every file</span></td><td data-l="Exact pages">Ranges</td><td data-l="Devices">Account required</td><td data-l="Cost">Your documents</td></tr>
+</tbody></table></div>
+</div></section>
+<section id="install"><div class="wrap">
+<div class="sec-h rv"><p class="kick">Install</p><h2>Running in four steps. No terminal.</h2><p>Linux Mint, Ubuntu and Debian get the graphical route. Other distros get an AppImage or tarball.</p></div>
+<div class="install">
+<ol class="ol rv">
+<li><h3>Download the .deb</h3><p>From the latest release on GitHub.</p></li>
+<li><h3>Double-click, Install</h3><p>Enter your password. Uninstall later from Software Manager like any app.</p></li>
+<li><h3>Open PrintBridge</h3><p>Search your app menu and click it.</p></li>
+<li><h3>Follow the wizard</h3><p>Pick your printer, print a test page, done. Optional device access with a PIN.</p></li>
+</ol>
+<div class="rv"><div class="term"><div class="term-h"><i></i><i></i><i></i><span>build from source — optional</span></div>
+<pre><span class="c"># only if you prefer building it yourself</span>
+<span class="p">$</span> git clone https://github.com/surya-alluri/printbridge
+<span class="p">$</span> cd printbridge
+<span class="p">$</span> go build -trimpath -ldflags="-s -w" -o printbridge .
+<span class="p">$</span> ./printbridge
+<span class="g">✓ PrintBridge ready · ~12 MB RAM · no cloud</span></pre>
+<div class="copyrow"><button class="copybtn" type="button" data-copy="git clone https://github.com/surya-alluri/printbridge">Copy clone command</button><a class="copybtn" href="https://github.com/surya-alluri/printbridge/releases/latest" style="text-decoration:none">Latest release ↗</a></div>
+</div>
+<div class="req"><b>Optional helpers</b>poppler-utils unlocks raster-only Canon inkjets · LibreOffice unlocks Office documents · CUPS unlocks existing Linux printer queues. Install graphically from your Software store.</div>
+</div></div></div></section>
 </main>
 <footer><div class="wrap">
 <span><b>PrintBridge</b> · Made by Surya Alluri · MIT OR Apache-2.0</span>
