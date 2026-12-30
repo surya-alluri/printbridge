@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PrintBridge
+Comment=Print to your Wi-Fi printer — local, no cloud, no ads
+Exec=/usr/bin/printbridge --open-ui %f
+Icon=printbridge
+Terminal=false
+Categories=Utility;Printing;
+Keywords=print;printer;pdf;cups;ipp;airprint;canon;
+MimeType=application/pdf;image/jpeg;image/png;
+StartupNotify=true

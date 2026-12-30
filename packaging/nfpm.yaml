@@ -1,0 +1,28 @@
+name: printbridge
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+maintainer: Surya Alluri
+description: |
+  Print PDFs and photos to Wi-Fi printers from Linux.
+  Graphical setup, no ads, no cloud, files never leave your network.
+homepage: https://surya-alluri.github.io/printbridge/
+license: MIT OR Apache-2.0
+depends:
+  - xdg-utils
+recommends:
+  - cups
+  - poppler-utils
+contents:
+  - src: ./printbridge
+    dst: /usr/bin/printbridge
+  - src: ./packaging/printbridge.desktop
+    dst: /usr/share/applications/printbridge.desktop
+  - src: ./assets/printbridge.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/printbridge.svg
+  - src: ./packaging/printbridge.service
+    dst: /usr/lib/systemd/user/printbridge.service
+  - src: ./README.md
+    dst: /usr/share/doc/printbridge/README.md
+  - src: ./CHANGELOG.md
+    dst: /usr/share/doc/printbridge/CHANGELOG.md

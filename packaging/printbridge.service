@@ -1,0 +1,14 @@
+[Unit]
+Description=PrintBridge — local printing service (no cloud, no ads)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/printbridge --serve
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target
