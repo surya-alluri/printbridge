@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PrintBridge — print without ads or cloud</title>
 <meta name="description" content="Print PDFs and photos to your Wi-Fi printer from Linux. No ads, no cloud, files stay on your network.">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#eef3f0">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
@@ -34,12 +34,17 @@
 
     <!-- PRINT -->
     <section id="screen-print" class="screen active">
+      <div class="steps" aria-label="How to print">
+        <span class="step"><b>1</b> Choose a PDF or photo</span>
+        <span class="step"><b>2</b> Check the pages</span>
+        <span class="step"><b>3</b> Tap Print</span>
+      </div>
       <div class="print-grid">
         <div class="print-left">
           <div id="dropzone" tabindex="0" role="button" aria-label="Choose files to print">
             <div class="dz-icon" aria-hidden="true">⎙</div>
-            <p class="dz-title">Drop a PDF or photo here</p>
-            <p class="dz-sub">or tap to browse · paste an image · multiple photos group onto sheets</p>
+            <p class="dz-title">Tap here to choose a PDF or photo</p>
+            <p class="dz-sub">You can also drop files here, or paste an image</p>
             <p class="dz-formats">PDF · JPG · PNG · GIF · WEBP · TXT · Office (with LibreOffice)</p>
             <input type="file" id="file-input" multiple hidden
               accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.bmp,.tif,.tiff,.txt,.md,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.csv">
@@ -71,7 +76,7 @@
         </div>
 
         <div class="print-right card">
-          <h2>Print settings</h2>
+          <h2>Check, then print</h2>
           <label class="field"><span>Printer</span>
             <select id="set-printer"></select>
           </label>
@@ -166,6 +171,7 @@
           <p id="print-warning" class="warning hidden" role="alert"></p>
           <button id="print-btn" class="btn primary big" disabled>Print</button>
           <button id="save-preset-btn" class="btn ghost">Save these settings as a preset</button>
+          <p class="privacy-note">Your file goes straight to your printer. It is never stored.</p>
         </div>
       </div>
     </section>
@@ -234,8 +240,8 @@
           </div>
           <div class="field"><span>Theme</span>
             <div class="segmented" id="cfg-theme">
-              <button data-v="dark" class="active">Dark</button>
-              <button data-v="light">Light</button>
+              <button data-v="dark" class="active">Soft</button>
+              <button data-v="light">Bright</button>
             </div>
           </div>
           <button id="save-settings-btn" class="btn primary">Save settings</button>
