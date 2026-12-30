@@ -259,7 +259,7 @@ noscript .ns{display:block;background:var(--orgbg);border-bottom:1.5px solid var
 <noscript><div class="ns">PrintBridge itself needs no account and no cloud — this page works best with JavaScript for the live demo.</div></noscript>
 <header><div class="wrap nav">
 <a class="brand" href="#top"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f4f1ea"/><path d="M18 10h28v12H18zM12 24h40v20H12z" fill="none" stroke="#141414" stroke-width="4"/><path d="M20 38h24v16H20z" fill="#fffdf9" stroke="#141414" stroke-width="4"/><circle cx="46" cy="30" r="3.5" fill="#e4572e"/></svg><span>PrintBridge<small>MADE BY SURYA ALLURI</small></span></a>
-<nav aria-label="Sections"><a href="#privacy">Privacy</a></nav>
+<nav aria-label="Sections"><a href="#privacy">Privacy</a><a href="#how">How</a><a href="#features">Features</a></nav>
 <a class="btn sm pri" href="https://github.com/surya-alluri/printbridge/releases/latest">Download</a>
 </div></header>
 <main id="top">
@@ -308,6 +308,27 @@ noscript .ns{display:block;background:var(--orgbg);border-bottom:1.5px solid var
 <article class="cell"><span class="no">02 / NO ADS</span><h3>Nothing sold, nothing shown</h3><p>No ads, no account, no telemetry, no upsell. The interface does one job: print your file well.</p><p class="spec">uploads auto-delete<br>config stays on your machine</p></article>
 <article class="cell"><span class="no">03 / HONEST</span><h3>Why a local app at all?</h3><p>Browsers cannot discover printers on your Wi-Fi — by design. A tiny local helper is the honest architecture that actually works, from every device.</p><p class="spec">embedded web interface<br>add to home screen, no install</p></article>
 </div></div></section>
+<section class="alt" id="how"><div class="wrap">
+<div class="sec-h rv"><p class="kick">How it works</p><h2>Three routes to the printer. Whichever fits, wins.</h2><p>PrintBridge discovers what your printer actually supports and never fakes a setting it cannot honour.</p></div>
+<div class="grid3 rv">
+<article class="cell"><span class="no">ROUTE 01</span><h3>IPP direct</h3><p>PDF-capable printers receive the PDF untouched over IPP/IPPS — the same protocol AirPrint uses.</p><p class="spec">mDNS discovery, from scratch<br>no Avahi dependency</p></article>
+<article class="cell"><span class="no">ROUTE 02</span><h3>Rendered locally</h3><p>Raster-only printers get pages rendered on your machine to URF or PWG raster, then sent locally.</p><p class="spec">URF + PWG encoders included<br>JPEG fallback where needed</p></article>
+<article class="cell"><span class="no">ROUTE 03</span><h3>CUPS queues</h3><p>Printers already set up on Linux — including driver-only models — print through their CUPS queue.</p><p class="spec">LPD-only printers detected<br>with driver guidance, not silence</p></article>
+</div></div></section>
+<section id="features"><div class="wrap">
+<div class="sec-h rv"><p class="kick">Features</p><h2>Built for real printing, not demo printing.</h2></div>
+<div class="feat rv">
+<article><span class="no mono">01</span><div><h3>Exact pages</h3><p>Every page as a thumbnail. Tick only the pages you want — 2, 5 and 9 of 12 — with All / Odd / Even shortcuts and a live sheet estimate.</p></div></article>
+<article><span class="no mono">02</span><div><h3>Bold text on paper</h3><p>One tick thickens the printed text itself for easier reading. On the paper, where it matters — not just on screen.</p></div></article>
+<article><span class="no mono">03</span><div><h3>Documents &amp; photos</h3><p>PDF, JPG, PNG, GIF, WEBP, BMP, TIFF and TXT; Office files when LibreOffice is installed; multiple photos grouped onto sheets.</p></div></article>
+<article><span class="no mono">04</span><div><h3>Full print settings</h3><p>Copies, collate, ranges, colour or black-and-white, duplex, paper size and type, quality, scaling, pages-per-sheet, reverse order, rotation.</p></div></article>
+<article><span class="no mono">05</span><div><h3>Printer discovery</h3><p>mDNS, CUPS queues, network scan and add-by-IP. Virtual PDF queues stay hidden; driver-only printers get guidance instead of nothing.</p></div></article>
+<article><span class="no mono">06</span><div><h3>Queue, history, cancel</h3><p>Live job status from the printer, ink levels when reported, and plain-English errors with fix hints.</p></div></article>
+<article><span class="no mono">07</span><div><h3>Presets &amp; memory</h3><p>“Exam notes · B/W duplex”, “Photo · glossy 4×6”, plus your own. Last settings remembered, text-size options, paste or drag anywhere.</p></div></article>
+<article><span class="no mono">08</span><div><h3>Check my setup</h3><p>One-tap diagnostics in plain English: printer reachable, route chosen, helpers present — and what to fix if not.</p></div></article>
+</div>
+<div class="ctas rv" style="margin-top:38px"><a class="btn pri" href="https://github.com/surya-alluri/printbridge/releases/latest">Get PrintBridge</a><a class="btn" href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Read the full guide</a></div>
+</div></section>
 </main>
 <footer><div class="wrap">
 <span><b>PrintBridge</b> · Made by Surya Alluri · MIT OR Apache-2.0</span>
