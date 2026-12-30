@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.1 — fresh light interface
+
+- Calm light colours (soft mint / bright blue), no orange, flat and plain.
+- Clear 1-2-3 steps: choose a file, check pages, tap Print.
+- No function changes: same printing, exact pages, bold text on paper, files never stored.
+
 ## v0.3.0 — privacy: files are never stored
 
 - **Removed the keep/retain uploaded files option completely** — code, UI,
