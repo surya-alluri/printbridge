@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintBridge — print PDFs to your Wi-Fi printer. No ads. No cloud.</title>
+<meta name="description" content="PrintBridge is a free, open-source Linux app that prints PDFs and photos to Wi-Fi printers (Canon and any IPP/AirPrint printer) with a graphical setup. No ads, no cloud, no account. Files never leave your network.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:title" content="PrintBridge — print without ads or cloud">
+<meta property="og:description" content="NokoPrint-style features for Linux. Graphical setup, ~12 MB RAM, files stay home.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://surya-alluri.github.io/printbridge/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PrintBridge",
+ "operatingSystem":"Linux","applicationCategory":"UtilitiesApplication",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+ "author":{"@type":"Person","name":"Surya Alluri"}}
+</script>
+<style>
+:root{--orange:#ff6a00;--orange2:#ffb25e;--bg:#0b0b0d;--surface:#17171b;--surface2:#1f1f24;
+--border:#2a2a30;--text:#fff;--muted:#a7a7ad;--on-orange:#160900}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--orange)} .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;background:rgba(11,11,13,.88);backdrop-filter:blur(10px);
+border-bottom:1px solid var(--border);z-index:10}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;color:var(--text);text-decoration:none}
+.logo b{color:var(--orange)}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--orange2));
+position:relative;box-shadow:0 6px 18px rgba(255,106,0,.35)}
+.logo-mark::after{content:"";position:absolute;inset:8px 7px;background:var(--bg);border-radius:3px;
+clip-path:polygon(0 22%,100% 22%,100% 78%,0 78%,0 62%,68% 62%,68% 38%,0 38%)}
+.nav-links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.nav-links a{color:var(--muted);text-decoration:none;font-weight:600}
+.nav-links a:hover{color:var(--orange)}
+.btn{display:inline-block;background:var(--orange);color:var(--on-orange);font-weight:800;
+border-radius:12px;padding:14px 24px;text-decoration:none;border:1px solid var(--orange)}
+.btn:hover{background:#ff7e1f}
+.btn.ghost{background:none;color:var(--text);border-color:var(--border)}
+.btn.ghost:hover{border-color:var(--orange);color:var(--orange)}
+.hero{padding:76px 0 54px;text-align:center;
+background:radial-gradient(720px 360px at 50% -60px,rgba(255,106,0,.22),transparent 70%)}
+.kicker{color:var(--orange);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(40px,7vw,72px);line-height:1.02;letter-spacing:-.035em;margin:14px 0}
+h1 .o{color:var(--orange)}
+.lede{font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:720px;margin:0 auto 30px}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 22px;min-width:150px}
+.stat b{display:block;font-size:26px;color:var(--orange);letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:14px}
+.mock{max-width:860px;margin:46px auto 0;background:var(--surface);border:1px solid var(--border);
+border-radius:20px;padding:18px;text-align:left;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.mock-bar{display:flex;gap:7px;margin-bottom:16px}
+.mock-bar i{width:12px;height:12px;border-radius:50%;background:var(--surface2);display:block}
+.mock-bar i:first-child{background:var(--orange)}
+.mock-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.mock-drop{border:2px dashed rgba(255,106,0,.6);border-radius:16px;padding:38px 18px;text-align:center;color:var(--muted)}
+.mock-drop b{color:var(--text);font-size:19px;display:block;margin-bottom:6px}
+.mock-panel{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:18px}
+.mock-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted)}
+.mock-row b{color:var(--text)}
+.mock-print{margin-top:16px;background:var(--orange);color:var(--on-orange);font-weight:800;
+text-align:center;border-radius:12px;padding:14px}
+section{padding:62px 0}
+h2{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.03em;margin:0 0 14px}
+.sub{color:var(--muted);max-width:760px;margin:0 0 30px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px}
+.card h3{margin:0 0 8px;font-size:18px}
+.card p{color:var(--muted);margin:0}
+.card .ico{font-size:26px;color:var(--orange);display:block;margin-bottom:12px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:stretch}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;position:relative}
+.step .n{position:absolute;top:-14px;left:18px;background:var(--orange);color:var(--on-orange);
+font-weight:900;border-radius:999px;width:30px;height:30px;display:grid;place-items:center}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);
+border-radius:16px;overflow:hidden}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+td:first-child{font-weight:650}
+.yes{color:#22c55e;font-weight:800}.no{color:#ef4444;font-weight:800}.mid{color:#f5a524;font-weight:800}
+ol.install{font-size:17px;line-height:1.9;color:var(--muted);padding-left:22px}
+ol.install b{color:var(--text)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+summary{font-weight:750;cursor:pointer;font-size:17px}
+details p{color:var(--muted)}
+footer{border-top:1px solid var(--border);padding:36px 0 50px;color:var(--muted)}
+@media(max-width:760px){.mock-grid{grid-template-columns:1fr}.nav-links a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="logo" href="./"><span class="logo-mark"></span><span>Print<b>Bridge</b></span></a>
+  <nav class="nav-links">
+    <a href="#features">Features</a><a href="#how">How it works</a>
+    <a href="#install">Install</a><a href="#faq">FAQ</a>
+    <a href="https://github.com/surya-alluri/printbridge">GitHub</a>
+    <a class="btn" style="padding:10px 18px" href="https://github.com/surya-alluri/printbridge/releases/latest">Download</a>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div class="kicker">Free &amp; open source · Linux</div>
+  <h1>Print to your Wi-Fi printer.<br><span class="o">No ads. No cloud.</span></h1>
+  <p class="lede">Your printer's own app is buggy. The third-party app shows ads.
+  PrintBridge is the third option: a tiny Linux app with a graphical setup that
+  sends PDFs and photos straight to your printer — and from your phone or iPad too.</p>
+  <div class="hero-cta">
+    <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download for Linux (.deb)</a>
+    <a class="btn ghost" href="https://github.com/surya-alluri/printbridge">View on GitHub</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>~12 MB</b><span>RAM while running</span></div>
+    <div class="stat"><b>8 MB</b><span>single binary, no Electron</span></div>
+    <div class="stat"><b>0</b><span>ads, accounts, uploads</span></div>
+    <div class="stat"><b>1 min</b><span>graphical setup, no terminal</span></div>
+  </div>
+
+  <div class="mock" aria-hidden="true">
+    <div class="mock-bar"><i></i><i></i><i></i></div>
+    <div class="mock-grid">
+      <div class="mock-drop"><b>⎙ Drop a PDF or photo here</b>Preview, page count and presets before you print</div>
+      <div class="mock-panel">
+        <div class="mock-row"><span>Printer</span><b>Canon G3000 · idle</b></div>
+        <div class="mock-row"><span>Copies</span><b>2 · collated</b></div>
+        <div class="mock-row"><span>Sides</span><b>Both · long edge</b></div>
+        <div class="mock-row"><span>Colour</span><b>Black &amp; white</b></div>
+        <div class="mock-row"><span>Summary</span><b>12 pages ≈ 6 sheets</b></div>
+        <div class="mock-print">Print</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2>Everything the ad-filled apps do. Minus the ads.</h2>
+  <p class="sub">Built for Canon Wi-Fi printers, works with any IPP / AirPrint / IPP Everywhere
+  printer and CUPS queues already on your Linux machine.</p>
+  <div class="grid">
+    <div class="card"><span class="ico">⎙</span><h3>Documents &amp; photos</h3>
+      <p>PDF, JPG, PNG, GIF, WEBP, BMP, TIFF and text. Office files too when LibreOffice is installed. Multiple photos group onto sheets.</p></div>
+    <div class="card"><span class="ico">⚙</span><h3>Full print settings</h3>
+      <p>Copies, collate, page ranges, colour/B&amp;W, duplex, paper size &amp; type, quality, orientation, scaling, pages-per-sheet, reverse order, rotation.</p></div>
+    <div class="card"><span class="ico">◎</span><h3>Finds your printer</h3>
+      <p>Automatic discovery on your network, CUPS queues, network scan, and add-by-IP for printers on another routed network.</p></div>
+    <div class="card"><span class="ico">▣</span><h3>Smart format handling</h3>
+      <p>PDF-capable printers get the PDF untouched. Canon inkjets that only accept raster get pages rendered locally — still no upload.</p></div>
+    <div class="card"><span class="ico">☰</span><h3>Queue &amp; history</h3>
+      <p>Live job status from the printer, cancel, ink levels when the printer reports them, and plain-English errors with fix hints.</p></div>
+    <div class="card"><span class="ico">★</span><h3>Presets</h3>
+      <p>“Exam notes · B/W duplex”, “Photo · glossy 4×6” — save your own one-tap settings.</p></div>
+    <div class="card"><span class="ico">▦</span><h3>Print from iPad &amp; phone</h3>
+      <p>Optional home-Wi-Fi access with a PIN. Open PrintBridge in Safari, add to home screen, print. No app install.</p></div>
+    <div class="card"><span class="ico">⬢</span><h3>Private by design</h3>
+      <p>Files go device → PrintBridge → printer, all inside your network. Uploads auto-delete. No telemetry, ever.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>Why not just a website?</h2>
+  <p class="sub">Because browsers deliberately cannot discover or talk to printers on your
+  Wi-Fi — that same protection stops random websites scanning your home network.
+  So PrintBridge is a tiny local helper with a web interface: the honest architecture
+  that actually works, including from iOS.</p>
+  <div class="flow">
+    <div class="step"><span class="n">1</span><h3>Install graphically</h3>
+      <p>Download the .deb, double-click, Install. Open PrintBridge from your app menu.</p></div>
+    <div class="step"><span class="n">2</span><h3>Setup wizard</h3>
+      <p>It finds your printer, you pick it, print a test page, choose phone/iPad access. Done.</p></div>
+    <div class="step"><span class="n">3</span><h3>Print from anywhere at home</h3>
+      <p>Drop a file on the laptop, or open PrintBridge on your iPad. The job goes straight to the printer.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Honest comparison</h2>
+  <p class="sub">Including what PrintBridge does <em>not</em> do.</p>
+  <table>
+    <tr><th></th><th>PrintBridge</th><th>NokoPrint-style apps</th><th>Printer maker app</th></tr>
+    <tr><td>Ads</td><td class="yes">None</td><td class="no">Yes / pay to remove</td><td class="mid">Promotions</td></tr>
+    <tr><td>File uploaded to cloud</td><td class="yes">Never</td><td class="mid">Depends</td><td class="mid">Often</td></tr>
+    <tr><td>Account required</td><td class="yes">No</td><td class="mid">Sometimes</td><td class="no">Usually</td></tr>
+    <tr><td>Print from Linux</td><td class="yes">Yes — native</td><td class="no">Phone only</td><td class="no">Rarely</td></tr>
+    <tr><td>Print from iPad/phone</td><td class="yes">Browser, no install</td><td class="yes">App</td><td class="yes">App</td></tr>
+    <tr><td>RAM / size</td><td class="yes">~12 MB / 8 MB</td><td class="mid">—</td><td class="no">Heavy</td></tr>
+    <tr><td>Cloud drive / email login</td><td class="no">No — by design</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Scanning</td><td class="mid">Roadmap</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Open source</td><td class="yes">MIT OR Apache-2.0</td><td class="no">No</td><td class="no">No</td></tr>
+  </table>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Install on Linux Mint / Ubuntu / Debian</h2>
+  <p class="sub">No terminal at any step.</p>
+  <ol class="install">
+    <li><b>Download</b> the <b>.deb</b> file from the latest release.</li>
+    <li><b>Double-click</b> it → <b>Install</b> → enter your password.</li>
+    <li>Open your <b>app menu</b>, search <b>PrintBridge</b>, click it.</li>
+    <li>The <b>setup wizard</b> opens in your browser: pick your printer, print a test page, done.</li>
+  </ol>
+  <p>
+    <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download latest release</a>
+    <a class="btn ghost" href="https://github.com/surya-alluri/printbridge#install">Other distros (AppImage / tarball)</a>
+  </p>
+  <p class="sub">Works on 64-bit Intel/AMD and ARM (Raspberry Pi). For PDFs on raster-only
+  Canon inkjets, install <b>poppler-utils</b> from your Software store if the wizard asks —
+  or add the printer in CUPS and PrintBridge will use that queue.</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>FAQ</h2>
+  <details><summary>Is my file uploaded anywhere?</summary>
+    <p>No. The file travels from your device to PrintBridge on your Linux computer to your
+    printer — all inside your home network. There is no server, account, analytics or ads.</p></details>
+  <details><summary>My printer is on a different Wi-Fi network. Will it work?</summary>
+    <p>PrintBridge must be able to reach the printer. Options: move the printer onto the
+    same network, give the Linux computer a second connection to the printer's network
+    (ethernet cable or USB Wi-Fi adapter — it stays on your main network too), or, if the
+    two networks are routed together, add the printer by IP address in the Printers tab.
+    Discovery alone cannot cross routers; that is a networking rule, not a PrintBridge limit.</p></details>
+  <details><summary>Which printers work?</summary>
+    <p>Any printer speaking IPP, AirPrint or IPP Everywhere — most Canon PIXMA/MAXIFY,
+    HP, Epson and Brother Wi-Fi models — plus any printer already set up in CUPS on your
+    Linux machine, including USB printers.</p></details>
+  <details><summary>Why does it open in my browser?</summary>
+    <p>That is the interface — it keeps PrintBridge tiny (~12 MB RAM), works identically on
+    the laptop and your iPad, and needs no app store. It is served locally by PrintBridge
+    itself, not from the internet.</p></details>
+  <details><summary>Can it scan?</summary>
+    <p>Not yet. Scanning via eSCL/AirScan is on the roadmap. Printing is the v1 mission.</p></details>
+  <details><summary>Windows or macOS?</summary>
+    <p>Linux first — it was built for a Linux Mint home server. The core is portable Go;
+    other platforms are a roadmap item if people ask.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <p><b style="color:var(--text)">PrintBridge</b> by Surya Alluri ·
+  <a href="https://github.com/surya-alluri/printbridge">GitHub</a> ·
+  <a href="https://github.com/surya-alluri/printbridge/releases">Releases</a> ·
+  <a href="https://github.com/surya-alluri/Homecoming">Homecoming</a></p>
+  <p>Free and open source under MIT OR Apache-2.0. Vibe-coded with Muse, tested against a fake IPP printer; real-printer feedback welcome in GitHub issues.</p>
+</div></footer>
+</body>
+</html>
