@@ -199,7 +199,7 @@
     <section id="screen-queue" class="screen">
       <div class="row between wrap gap">
         <p class="muted">Jobs sent from PrintBridge on this computer.</p>
-        <button id="clear-jobs-btn" class="btn ghost">Clear history</button>
+        <button id="clear-jobs-btn" class="btn ghost">Clear queue</button>
       </div>
       <div id="job-list" class="job-list"></div>
     </section>
@@ -224,10 +224,7 @@
         <div class="card">
           <h2>Files &amp; privacy</h2>
           <p class="muted">Files are sent straight from this computer to your printer. Nothing is uploaded, there are no accounts, ads, or tracking.</p>
-          <label class="check big-check"><input type="checkbox" id="cfg-retain">
-            <span><b>Keep uploaded files after printing</b><br>
-            <small class="muted">Off = uploads are deleted as soon as the job is sent.</small></span>
-          </label>
+          <p class="muted"><b>Privacy:</b> files are never stored. Temporary copies are deleted immediately after printing, and no print history is kept on disk.</p>
           <div class="field"><span>Text size</span>
             <div class="segmented" id="cfg-textsize">
               <button data-v="normal" class="active">Normal</button>

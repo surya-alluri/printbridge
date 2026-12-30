@@ -545,7 +545,7 @@ async function loadJobs() {
     const d = await api("/api/jobs");
     const list = $("#job-list");
     if (!d.jobs?.length) {
-      list.innerHTML = `<div class="empty">No jobs yet. Your print history will appear here.</div>`;
+      list.innerHTML = `<div class="empty">No jobs in the live queue. PrintBridge keeps no history on disk.</div>`;
       return;
     }
     list.innerHTML = d.jobs.map(j => `
@@ -578,7 +578,6 @@ setInterval(() => {
 function renderSettings() {
   const s = state.status;
   $("#cfg-lan").checked = !!s.lanAccess;
-  $("#cfg-retain").checked = !!s.retainFiles;
   $("#cfg-autostart").checked = !!s.autostart;
   segmented("#cfg-textsize", s.textSize || "normal");
   applyTextSize(s.textSize || "normal");
@@ -597,7 +596,6 @@ $("#save-settings-btn").addEventListener("click", async () => {
     const pin = $("#cfg-pin").value.trim();
     const body = {
       lanAccess: $("#cfg-lan").checked,
-      retainFiles: $("#cfg-retain").checked,
       theme: segmented("#cfg-theme"),
       textSize: segmented("#cfg-textsize"),
     };
