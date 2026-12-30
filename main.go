@@ -795,9 +795,9 @@ func (s *server) handleDiagnostics(w http.ResponseWriter, r *http.Request) {
 	add("PDF renderer", renderer != "", "poppler-utils renders pages for raster-only printers and previews")
 	add("LibreOffice", lookPathAny("libreoffice", "soffice") != "", "Only needed to print Office documents (DOCX/XLSX/PPTX)")
 	if cfg.LANAccess {
-		add("Phone/iPad access", true, fmt.Sprintf("On — open http://%s:%d on your home Wi-Fi", lanIP(), cfg.Port))
+		add("Device access", true, fmt.Sprintf("On — open http://%s:%d on your home Wi-Fi", lanIP(), cfg.Port))
 	} else {
-		add("Phone/iPad access", false, "Off — turn it on in Settings to print from phone/iPad")
+		add("Device access", false, "Off — turn it on in Settings to print from other devices")
 	}
 	add("Start at login", autostartEnabled(), "PrintBridge starts automatically when you log in")
 	writeJSON(w, map[string]any{"version": version, "checks": checks})

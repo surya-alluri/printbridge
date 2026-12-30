@@ -18,7 +18,7 @@ stops random websites scanning your home network).
 
 PrintBridge is the honest architecture that actually works: a tiny helper
 (~12 MB RAM) running on your Linux computer, with a web interface you open
-in any browser — on the computer itself, or on your phone/iPad on the same
+in any browser — on the computer itself, or on another device on the same
 Wi-Fi. The file goes from your device to the Linux computer to the printer.
 Nothing is uploaded anywhere.
 
@@ -33,7 +33,7 @@ Nothing is uploaded anywhere.
 2. **Double-click** it → **Install** → enter your password.
 3. Open your **app menu**, search **PrintBridge**, click it.
 4. The **setup wizard** opens in your browser: pick your printer →
-   print a test page → optionally enable phone/iPad access → done.
+   print a test page → optionally enable device access → done.
 
 Uninstall any time from Software Manager, like any app.
 
@@ -82,14 +82,14 @@ Install these graphically from your Software store if you need them:
 5. Your last-used settings are remembered for next time. Save any settings
    combination as a **preset** for one-tap reuse.
 
-### Print from phone / iPad
+### Print from other devices
 
-Enable **Settings → Print from phone / iPad on home Wi-Fi**, restart
+Enable **Settings → Print from other devices on home Wi-Fi**, restart
 PrintBridge, then open the shown address (e.g. `http://192.168.1.50:8787`)
 in Safari/Chrome on the same Wi-Fi. Add it to the home screen for an
 app-like icon. Set a **PIN** in Settings so only your devices can print.
 
-Away from home? If the Linux computer and your phone share a private
+Away from home? If the Linux computer and your device share a private
 network such as Tailscale, the same address works over it
 (e.g. `http://your-computer.tailnet.ts.net:8787`) — the print still comes
 out of the printer at home, and the computer and printer must be on.
@@ -155,7 +155,7 @@ separate network from the Linux computer, pick one:
   deleted as soon as the job is sent.
 - **Check my setup** — one tap runs plain-English health checks: printers
   known, default printer reachable, CUPS, PDF renderer, LibreOffice,
-  phone/iPad access, autostart. Start here when anything misbehaves.
+  device access, autostart. Start here when anything misbehaves.
 
 ## 6. Queue
 
@@ -195,7 +195,7 @@ Install `poppler-utils` from your Software store, then re-select the file.
 **Office document will not print**
 Install LibreOffice; PrintBridge uses it locally to convert the document.
 
-**Phone/iPad cannot open PrintBridge**
+**Another device cannot open PrintBridge**
 Both devices on the same Wi-Fi? Wi-Fi access enabled in Settings and
 PrintBridge restarted after enabling? Using the current IP shown in
 Settings (it changes if the computer joins another network)?
@@ -213,7 +213,7 @@ locally.
 ## 9. How it works
 
 ```
-iPad / phone / laptop browser
+Any device browser
         │  (your home Wi-Fi, optional PIN)
         ▼
 PrintBridge on Linux ── mDNS discovery ──► finds printers

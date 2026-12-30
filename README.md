@@ -11,7 +11,7 @@
 Your Canon printer's own app is buggy. The third-party printing app shows ads.
 PrintBridge is the third option: a tiny Linux app with a **graphical setup wizard**
 (no terminal, ever) that discovers your printer, previews your file, and sends the
-job straight to the printer — from the laptop, or from your phone/iPad browser.
+job straight to the printer — from the laptop, or from another device's browser.
 
 > **Why not just a website?** Browsers deliberately cannot discover or talk to
 > printers on your Wi-Fi — the same protection that stops random websites scanning
@@ -35,7 +35,7 @@ job straight to the printer — from the laptop, or from your phone/iPad browser
 - **Queue, history, cancel** — live job status from the printer, ink levels when
   the printer reports them, plain-English errors with fix hints
 - **Presets** — "Exam notes · B/W duplex", "Photo · glossy 4×6", plus your own
-- **Print from iPad/phone** — optional home-Wi-Fi access protected by a PIN;
+- **Print from other devices** — optional home-Wi-Fi access protected by a PIN;
   add to home screen, no app install
 - **Private by design** — no account, no ads, no telemetry, uploads auto-delete
 - **Easy to read, easy to check** — Bold text and text-size options,
@@ -43,7 +43,7 @@ job straight to the printer — from the laptop, or from your phone/iPad browser
   one-tap **Check my setup** diagnostics panel in plain English
 
 📖 **Full guide: [DOCUMENTATION.md](DOCUMENTATION.md)** — install, printing,
-phone/iPad access, driver-only printers, privacy, troubleshooting.
+device access, driver-only printers, privacy, troubleshooting.
 
 ## Install
 
@@ -97,12 +97,12 @@ PrintBridge limit. Add-by-IP exists exactly for this case.
 
 Measured on the development machine: **~12 MB RAM** idle, **8 MB** single static
 binary, no Electron, no runtime dependencies for the core. The interface is
-embedded HTML/CSS/JS served locally — the same page works on the laptop and iPad.
+embedded HTML/CSS/JS served locally — the same page works on the laptop and other devices.
 
 ## How it works
 
 ```
-iPad / phone / laptop browser
+Any device browser
         │  (your home Wi-Fi, optional PIN)
         ▼
 PrintBridge on Linux ── mDNS discovery ──► finds printers
