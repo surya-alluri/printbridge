@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Generate PrintBridge GitHub display images: light ground, red techy style."""
+"""Generate PrintBridge GitHub display images: Homecoming look: light paper, ink, orange."""
 from PIL import Image, ImageDraw, ImageFont
 import os
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets")
 os.makedirs(OUT, exist_ok=True)
 
-PAPER = (255, 253, 251)
+PAPER = (244, 241, 234)
 INK = (25, 24, 23)
 MUTED = (95, 92, 88)
 FAINT = (150, 145, 140)
 LINE = (231, 227, 222)
-RED = (217, 4, 41)
-RED_DARK = (168, 3, 32)
-WASH = (255, 240, 242)
+RED = (228, 87, 46)
+RED_DARK = (180, 60, 28)
+WASH = (253, 232, 222)
 WHITE = (255, 255, 255)
 
 BOLD = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
@@ -27,7 +27,7 @@ def font(path, size):
     return ImageFont.truetype(path, size)
 
 
-def circuit(d, x0, y0, scale=1.0, color=(245, 205, 212)):
+def circuit(d, x0, y0, scale=1.0, color=(238, 210, 196)):
     """Subtle techy circuit traces."""
     w = max(2, int(3 * scale))
     traces = [
@@ -66,7 +66,7 @@ def logo_mark(d, x, y, s):
 def chip(d, x, y, text, f):
     tw = d.textlength(text, font=f)
     pad = 18
-    d.rounded_rectangle([x, y, x + tw + pad * 2, y + 44], radius=22, fill=WASH, outline=(248, 205, 213), width=2)
+    d.rounded_rectangle([x, y, x + tw + pad * 2, y + 44], radius=22, fill=WASH, outline=(238, 205, 185), width=2)
     d.text((x + pad, y + 9), text, font=f, fill=RED_DARK)
     return x + tw + pad * 2 + 14
 
@@ -76,14 +76,14 @@ def banner():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
     circuit(d, 1180, 40, 1.15)
-    circuit(d, 1080, 300, 0.8, color=(250, 222, 226))
+    circuit(d, 1080, 300, 0.8, color=(242, 220, 205))
     d.rectangle([0, H - 8, W, H], fill=RED)
     logo_mark(d, 90, 92, 104)
     d.text((224, 100), "Print", font=font(BOLD, 84), fill=INK)
     w = d.textlength("Print", font=font(BOLD, 84))
     d.text((224 + w, 100), "Bridge", font=font(BOLD, 84), fill=RED)
     d.text((92, 232), "Print PDFs and photos to your Wi-Fi printer from Linux.", font=font(REG, 37), fill=INK)
-    d.text((92, 286), "No ads. No cloud. Files never leave your network.", font=font(REGB, 37), fill=MUTED)
+    d.text((92, 286), "No ads. No cloud. Files are never stored.", font=font(REGB, 37), fill=MUTED)
     d.text((W - 90, 96), "Made by", font=font(REG, 26), fill=MUTED, anchor="ra")
     d.text((W - 90, 128), "Surya Alluri", font=font(BOLD, 34), fill=INK, anchor="ra")
     x = 92
@@ -98,7 +98,7 @@ def social():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
     circuit(d, 880, 30, 1.1)
-    circuit(d, 820, 420, 0.85, color=(250, 222, 226))
+    circuit(d, 820, 420, 0.85, color=(242, 220, 205))
     d.rectangle([0, H - 10, W, H], fill=RED)
     logo_mark(d, 84, 84, 96)
     d.text((208, 92), "Print", font=font(BOLD, 76), fill=INK)
@@ -110,7 +110,7 @@ def social():
     d.text((86, 452), "and any device on your network.", font=font(REG, 31), fill=MUTED)
     d.text((W - 84, 84), "Made by Surya Alluri", font=font(REGB, 27), fill=MUTED, anchor="ra")
     x = 86
-    for t in ["Go", "Linux", "Privacy first"]:
+    for t in ["Go", "Linux", "Never stored"]:
         x = chip(d, x, 530, t, font(REGB, 24))
     img.save(os.path.join(OUT, "social-preview.png"))
     print("social-preview.png", img.size)
@@ -141,7 +141,7 @@ def app_preview():
             ly = ty + 34 + j * 26
             lw = tw - 48 if j % 2 == 0 else tw - 78
             d.rounded_rectangle([x + 24, ly, x + 24 + lw, ly + 9], radius=4,
-                                fill=(248, 205, 213) if sel else LINE)
+                                fill=(238, 205, 185) if sel else LINE)
         d.text((x + tw / 2, ty + th - 42), f"Page {i + 1}", font=font(REGB, 24),
                fill=RED_DARK if sel else MUTED, anchor="ma")
         if sel:
@@ -186,7 +186,7 @@ def how_it_works():
     for x in (490, 1000):
         d.line([x + 14, y + bh / 2, x + 96, y + bh / 2], fill=RED, width=5)
         d.polygon([(x + 96, y + bh / 2 - 13), (x + 96, y + bh / 2 + 13), (x + 118, y + bh / 2)], fill=RED)
-    d.text((90, 478), "No server in between. No upload. No account.", font=font(REGB, 28), fill=RED_DARK)
+    d.text((90, 478), "No server in between. No storage. No account.", font=font(REGB, 28), fill=RED_DARK)
     img.save(os.path.join(OUT, "how-it-works.png"))
     print("how-it-works.png", img.size)
 
