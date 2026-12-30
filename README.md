@@ -1,0 +1,142 @@
+# PrintBridge
+
+**Print PDFs and photos to your Wi-Fi printer from Linux. No ads. No cloud. Files never leave your network.**
+
+[![CI](https://github.com/surya-alluri/printbridge/actions/workflows/ci.yml/badge.svg)](https://github.com/surya-alluri/printbridge/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/surya-alluri/printbridge?color=ff6a00)](https://github.com/surya-alluri/printbridge/releases)
+[![Licence](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-orange)](LICENSE-MIT)
+[![RAM](https://img.shields.io/badge/RAM-~12%20MB-orange)](#how-light-is-it)
+[![Website](https://img.shields.io/badge/website-printbridge-orange)](https://surya-alluri.github.io/printbridge/)
+
+Your Canon printer's own app is buggy. The third-party printing app shows ads.
+PrintBridge is the third option: a tiny Linux app with a **graphical setup wizard**
+(no terminal, ever) that discovers your printer, previews your file, and sends the
+job straight to the printer — from the laptop, or from your phone/iPad browser.
+
+> **Why not just a website?** Browsers deliberately cannot discover or talk to
+> printers on your Wi-Fi — the same protection that stops random websites scanning
+> your home network. So PrintBridge is a tiny local helper with a web interface:
+> the honest architecture that actually works, including from iOS.
+
+## Features
+
+- **Documents & photos** — PDF, JPG, PNG, GIF, WEBP, BMP, TIFF, TXT; Office files
+  (DOCX/XLSX/PPTX/ODT…) when LibreOffice is installed; multiple photos grouped onto sheets
+- **Preview before printing** — PDF and photo preview, page count, live sheet estimate
+- **Full settings** — copies, collate, page ranges, colour / black-&-white, duplex
+  (long/short edge), paper size & type, quality (draft/normal/high), orientation,
+  scaling (fit/fill/actual), pages-per-sheet (1/2/4/6/9), reverse order, rotation
+- **Printer discovery** — mDNS (IPP/IPPS), CUPS queues already on your machine,
+  network scan, and add-by-IP for printers on another routed network
+- **Smart format handling** — PDF-capable printers receive the PDF untouched;
+  Canon inkjets that only accept raster (URF/PWG) get pages rendered locally
+- **Queue, history, cancel** — live job status from the printer, ink levels when
+  the printer reports them, plain-English errors with fix hints
+- **Presets** — "Exam notes · B/W duplex", "Photo · glossy 4×6", plus your own
+- **Print from iPad/phone** — optional home-Wi-Fi access protected by a PIN;
+  add to home screen, no app install
+- **Private by design** — no account, no ads, no telemetry, uploads auto-delete
+
+## Install
+
+### Linux Mint / Ubuntu / Debian (recommended, graphical)
+
+1. Download the **`.deb`** from the [latest release](https://github.com/surya-alluri/printbridge/releases/latest)
+2. **Double-click** it → **Install** → enter your password
+3. Open your **app menu**, search **PrintBridge**, click it
+4. The **setup wizard** opens: pick your printer → test page → done
+
+No terminal at any step. Uninstall from Software Manager like any app.
+
+### Other distros
+
+- **AppImage** (x86_64) from the releases page — right-click → Properties →
+  Permissions → "Allow executing file as program", then double-click.
+  Needs FUSE 2 (`libfuse2t64` on Ubuntu 24.04 / Mint 22).
+- **Tarball** — extract and run the `printbridge` binary, or build from source:
+
+```sh
+git clone https://github.com/surya-alluri/printbridge
+cd printbridge
+go build -trimpath -ldflags="-s -w" -o printbridge .
+./printbridge
+```
+
+### Optional helpers (install graphically from your Software store)
+
+| Package | Unlocks |
+|---|---|
+| `poppler-utils` | Printing PDFs to raster-only Canon inkjets (local rendering) |
+| `libreoffice` | Printing Office documents |
+| `cups` | Using printer queues/drivers already set up on Linux |
+
+## Printer on a different Wi-Fi network?
+
+PrintBridge must be able to **reach** the printer. If the printer is on a separate
+network from your Linux computer, pick one:
+
+1. **Move the printer** onto the same network (2.4 GHz band for most printers), or
+2. **Dual-home the computer** — ethernet cable to the printer's router, or a cheap
+   USB Wi-Fi adapter joined to the printer's network. The computer stays on your
+   main network too; only printing crosses over. Home Assistant and everything
+   else keep working untouched, or
+3. **Add by IP** in the Printers tab, if the two networks are routed together.
+
+Discovery (mDNS) cannot cross routers — that is a networking rule, not a
+PrintBridge limit. Add-by-IP exists exactly for this case.
+
+## How light is it?
+
+Measured on the development machine: **~12 MB RAM** idle, **8 MB** single static
+binary, no Electron, no runtime dependencies for the core. The interface is
+embedded HTML/CSS/JS served locally — the same page works on the laptop and iPad.
+
+## How it works
+
+```
+iPad / phone / laptop browser
+        │  (your home Wi-Fi, optional PIN)
+        ▼
+PrintBridge on Linux ── mDNS discovery ──► finds printers
+        │  IPP (PDF / URF / PWG raster / JPEG) or CUPS queue
+        ▼
+Wi-Fi printer (Canon, HP, Epson, Brother — any IPP/AirPrint model)
+```
+
+- IPP 1.1 client written from scratch (Go standard library only for the core)
+- mDNS/DNS-SD browser written from scratch — no Avahi dependency
+- URF (Apple Raster) and PWG Raster encoders for raster-only printers
+- Format ladder per printer: PDF direct → URF/PWG rendered locally → JPEG → CUPS
+- Settings are gated on what the printer actually reports it supports —
+  unsupported options are never faked
+
+## Configuration & privacy
+
+- Config lives in `~/.config/printbridge/config.json` (mode 600)
+- Binds to `127.0.0.1` by default; home-Wi-Fi access is an explicit opt-in
+  in the wizard/Settings, with an optional PIN
+- IPPS printers use self-signed certificates; PrintBridge accepts them on your
+  LAN only (this is how AirPrint printers ship)
+- Uploaded files are deleted after the job is sent, unless you turn retention on
+
+## Roadmap
+
+- Scanning via eSCL/AirScan (where the printer exposes it)
+- Booklet / poster imposition
+- Client-side pages-per-sheet for rendered PDFs
+- Windows/macOS builds if people ask
+
+## Contributing
+
+Issues and pull requests welcome — especially real-printer reports: model,
+what worked, what didn't, and the exact error message. Run tests with `go test ./...`
+(the suite includes a fake IPP printer, so no hardware needed).
+
+## Licence
+
+Dual-licensed under **MIT OR Apache-2.0** — pick whichever suits you.
+See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+
+Built by [Surya Alluri](https://github.com/surya-alluri), vibe-coded with Muse.
+Sibling project: [Homecoming](https://github.com/surya-alluri/Homecoming) —
+privacy-first arrival detection for Home Assistant.

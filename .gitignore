@@ -1,0 +1,5 @@
+/printbridge
+*.deb
+*.AppImage
+*.tar.gz
+dist/
