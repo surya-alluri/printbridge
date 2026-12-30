@@ -96,6 +96,7 @@ function readSettings() {
     scaling: $("#set-scaling").value,
     numberUp: parseInt($("#set-numberup").value, 10),
     reverse: $("#set-reverse").checked,
+    boldText: $("#set-bold").checked,
     rotate: state.rotate,
     contentOptimize: $("#set-content").value,
   };
@@ -114,6 +115,7 @@ function applySettings(s) {
   $("#set-scaling").value = s.scaling || "fit";
   $("#set-numberup").value = String(s.numberUp || 1);
   $("#set-reverse").checked = !!s.reverse;
+  $("#set-bold").checked = !!s.boldText;
   $("#set-content").value = s.contentOptimize || "auto";
   updateSummary();
 }
@@ -144,11 +146,12 @@ function updateSummary() {
   bits.push(MEDIA_LABELS[s.media] || s.media);
   bits.push(s.colorMode === "monochrome" ? "B/W" : "Colour");
   bits.push(s.duplex === "one-sided" ? "one-sided" : "duplex");
+  if (s.boldText) bits.push("bold text");
   $("#print-summary").textContent = bits.join(" · ");
   $("#print-btn").disabled = !(state.uploadToken && $("#set-printer").value);
 }
 ["set-copies","set-pages","set-media","set-mediatype","set-quality","set-orientation",
- "set-scaling","set-numberup","set-content","set-collate","set-reverse","set-printer"]
+ "set-scaling","set-numberup","set-content","set-collate","set-reverse","set-bold","set-printer"]
  .forEach(id => $("#"+id).addEventListener("change", updateSummary));
 $("#copies-minus").addEventListener("click", () => { $("#set-copies").value = Math.max(1, (+$("#set-copies").value||1)-1); updateSummary(); });
 $("#copies-plus").addEventListener("click", () => { $("#set-copies").value = Math.min(99, (+$("#set-copies").value||1)+1); updateSummary(); });
@@ -577,8 +580,6 @@ function renderSettings() {
   $("#cfg-lan").checked = !!s.lanAccess;
   $("#cfg-retain").checked = !!s.retainFiles;
   $("#cfg-autostart").checked = !!s.autostart;
-  $("#cfg-bold").checked = !!s.boldText;
-  document.body.classList.toggle("bold-text", !!s.boldText);
   segmented("#cfg-textsize", s.textSize || "normal");
   applyTextSize(s.textSize || "normal");
   segmented("#cfg-theme", s.theme || "dark");
@@ -598,14 +599,12 @@ $("#save-settings-btn").addEventListener("click", async () => {
       lanAccess: $("#cfg-lan").checked,
       retainFiles: $("#cfg-retain").checked,
       theme: segmented("#cfg-theme"),
-      boldText: $("#cfg-bold").checked,
       textSize: segmented("#cfg-textsize"),
     };
     if (pin !== "") body.pin = pin;
     const d = await postJSON("/api/settings", body);
     await postJSON("/api/autostart", {enabled: $("#cfg-autostart").checked}).catch(()=>{});
     document.body.classList.toggle("light", body.theme === "light");
-    document.body.classList.toggle("bold-text", body.boldText);
     applyTextSize(body.textSize);
     $("#settings-msg").textContent = d.restartNeeded
       ? "Saved. Restart PrintBridge (close and reopen from the menu) for Wi-Fi access change."
@@ -614,8 +613,6 @@ $("#save-settings-btn").addEventListener("click", async () => {
     renderSettings();
   } catch (err) { toast(err.message); }
 });
-$("#cfg-bold").addEventListener("change", (e) =>
-  document.body.classList.toggle("bold-text", e.target.checked));
 function applyTextSize(v) {
   document.body.classList.toggle("text-large", v === "large");
   document.body.classList.toggle("text-larger", v === "larger");
