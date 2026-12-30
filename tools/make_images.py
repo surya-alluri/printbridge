@@ -84,6 +84,8 @@ def banner():
     d.text((224 + w, 100), "Bridge", font=font(BOLD, 84), fill=RED)
     d.text((92, 232), "Print PDFs and photos to your Wi-Fi printer from Linux.", font=font(REG, 37), fill=INK)
     d.text((92, 286), "No ads. No cloud. Files never leave your network.", font=font(REGB, 37), fill=MUTED)
+    d.text((W - 90, 96), "Made by", font=font(REG, 26), fill=MUTED, anchor="ra")
+    d.text((W - 90, 128), "Surya Alluri", font=font(BOLD, 34), fill=INK, anchor="ra")
     x = 92
     for t in ["Written in Go", "Graphical setup", "~12 MB RAM", "Open source"]:
         x = chip(d, x, 372, t, font(REGB, 25))
@@ -106,6 +108,7 @@ def social():
     d.text((86, 308), "ads or cloud.", font=font(BOLD, 64), fill=RED)
     d.text((86, 408), "PDFs and photos to Wi-Fi printers, from Linux", font=font(REG, 31), fill=MUTED)
     d.text((86, 452), "and any device on your network.", font=font(REG, 31), fill=MUTED)
+    d.text((W - 84, 84), "Made by Surya Alluri", font=font(REGB, 27), fill=MUTED, anchor="ra")
     x = 86
     for t in ["Go", "Linux", "Privacy first"]:
         x = chip(d, x, 530, t, font(REGB, 24))
