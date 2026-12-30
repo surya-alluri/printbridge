@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/surya-alluri/printbridge/discussions
+    about: Ask how to use PrintBridge or discuss a printer setup.
