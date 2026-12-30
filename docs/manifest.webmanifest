@@ -1,0 +1,16 @@
+{
+  "name": "PrintBridge by Surya Alluri",
+  "short_name": "PrintBridge",
+  "description": "Print PDFs to Wi-Fi printers from Linux, no ads, no cloud.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#e4572e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
