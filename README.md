@@ -2,6 +2,8 @@
 
 ![PrintBridge banner](assets/banner.png)
 
+Made by **Surya Alluri**.
+
 **Print PDFs and photos to your Wi-Fi printer from Linux. No ads. No cloud. Files never leave your network.**
 
 [![Go](https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
