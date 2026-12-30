@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PrintBridge — print PDFs to your Wi-Fi printer. No ads. No cloud.</title>
-<meta name="description" content="PrintBridge is a free, open-source Linux app that prints PDFs and photos to Wi-Fi printers (Canon and any IPP/AirPrint printer) with a graphical setup. No ads, no cloud, no account. Files never leave your network.">
-<meta name="theme-color" content="#0b0b0d">
+<title>PrintBridge. Printing for Linux, done properly.</title>
+<meta name="description" content="PrintBridge is a free, open-source Linux app that prints PDFs and photos to Wi-Fi printers with a graphical setup. No ads, no cloud, no account. Files never leave your network.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta property="og:title" content="PrintBridge — print without ads or cloud">
-<meta property="og:description" content="Graphical setup, page preview, exact-page printing, ~12 MB RAM. Files stay home.">
+<meta property="og:title" content="PrintBridge. Printing for Linux, done properly.">
+<meta property="og:description" content="Graphical setup, page preview, exact-page printing, bold text on paper. About 12 MB of RAM. Files stay home.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://surya-alluri.github.io/printbridge/">
 <script type="application/ld+json">
@@ -18,391 +20,357 @@
  "author":{"@type":"Person","name":"Surya Alluri"}}
 </script>
 <style>
-:root{--orange:#ff6a00;--orange2:#ffb25e;--bg:#0b0b0d;--surface:#17171b;--surface2:#1f1f24;
---border:#2a2a30;--text:#fff;--muted:#a7a7ad;--on-orange:#160900;--green:#22c55e}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
-font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
-::selection{background:var(--orange);color:var(--on-orange)}
-a{color:var(--orange)} .wrap{max-width:1120px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+/* Hallmark · genre: modern-minimal · tone: austere, utilitarian · anchor: orange on white
+   critique: no orbs, no marquee, no icon cards, no browser chrome mock, no dark ground
+   waive 38iii: orange second sentence is the brand signature, hero only
+   waive 26b: no disabled controls on this page
+   waive 58: utility page carries install steps, comparison and questions; copy is reference, not pitch */
+:root{
+  --paper:#fffdfb;
+  --ink:#191817;
+  --muted:#5f5c58;
+  --faint:#8a8681;
+  --line:#e7e3de;
+  --wash:#faf8f5;
+  --accent:#c24e00;
+  --accent-ink:#fff7f0;
+  --accent-wash:#fff3ea;
+  --ok:#1e7d46;
+  --bad:#b3382e;
+  --mid:#9a6a00;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:8px;
+  --shadow:0 24px 60px rgba(25,24,23,.08);
+  --wrap:1080px;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent-wash)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:12px 16px;z-index:50}
+.skip:focus{left:12px;top:12px}
 
-/* animated backdrop */
-.bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.bg-fx::before{content:"";position:absolute;inset:0;
-background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
-linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-background-size:56px 56px;
-mask-image:radial-gradient(900px 560px at 50% 0%,#000 30%,transparent 75%)}
-.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
-.orb.a{width:520px;height:520px;background:rgba(255,106,0,.34);top:-220px;left:8%;animation:drift 16s ease-in-out infinite alternate}
-.orb.b{width:420px;height:420px;background:rgba(255,178,94,.20);top:6%;right:-140px;animation:drift 20s ease-in-out infinite alternate-reverse}
-.orb.c{width:360px;height:360px;background:rgba(255,106,0,.14);bottom:-180px;left:38%;animation:drift 24s ease-in-out infinite alternate}
-@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,46px) scale(1.12)}}
+header{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:20}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0}
+.logo{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.logo:hover{text-decoration:none}
+.logo b{color:var(--accent);font-weight:700}
+.logo-mark{width:26px;height:26px;border-radius:7px;background:var(--accent);position:relative;flex:0 0 26px}
+.logo-mark::after{content:"";position:absolute;inset:7px 6px;background:var(--paper);border-radius:2px;
+  clip-path:polygon(0 22%,100% 22%,100% 78%,0 78%,0 62%,68% 62%,68% 38%,0 38%)}
+.nav-links{display:flex;gap:24px;align-items:center}
+.nav-links a{color:var(--muted);font-weight:550;font-size:15px}
+.nav-links a:hover{color:var(--ink);text-decoration:none}
 
-header{position:sticky;top:0;background:rgba(11,11,13,.82);backdrop-filter:blur(14px);
-border-bottom:1px solid var(--border);z-index:20;transition:box-shadow .3s}
-header.scrolled{box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;color:var(--text);text-decoration:none}
-.logo b{color:var(--orange)}
-.logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--orange2));
-position:relative;box-shadow:0 6px 18px rgba(255,106,0,.35);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
-.logo:hover .logo-mark{transform:rotate(-8deg) scale(1.08)}
-.logo-mark::after{content:"";position:absolute;inset:8px 7px;background:var(--bg);border-radius:3px;
-clip-path:polygon(0 22%,100% 22%,100% 78%,0 78%,0 62%,68% 62%,68% 38%,0 38%)}
-.nav-links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.nav-links a{color:var(--muted);text-decoration:none;font-weight:600;transition:color .2s}
-.nav-links a:hover{color:var(--orange)}
-.btn{display:inline-block;background:linear-gradient(135deg,var(--orange),#ff8324);color:var(--on-orange);font-weight:800;
-border-radius:12px;padding:14px 24px;text-decoration:none;border:1px solid var(--orange);
-transition:transform .18s,box-shadow .18s;box-shadow:0 8px 26px rgba(255,106,0,.28)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(255,106,0,.4)}
-.btn:active{transform:translateY(0) scale(.98)}
-.btn.ghost{background:none;color:var(--text);border-color:var(--border);box-shadow:none}
-.btn.ghost:hover{border-color:var(--orange);color:var(--orange)}
+.btn{display:inline-block;white-space:nowrap;background:var(--accent);color:var(--accent-ink);font-weight:650;
+  border:1px solid var(--accent);border-radius:var(--radius);padding:12px 24px;font-size:16px;
+  transition:transform .15s ease,background-color .15s ease}
+.btn:hover{background:var(--ink);border-color:var(--ink);text-decoration:none;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn.quiet{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.btn.quiet:hover{border-color:var(--ink);background:var(--paper)}
+.btn.small{padding:8px 16px;font-size:15px}
 
-.hero{padding:84px 0 54px;text-align:center}
-.kicker{display:inline-flex;gap:8px;align-items:center;color:var(--orange);font-weight:800;
-letter-spacing:.14em;text-transform:uppercase;font-size:13px;
-border:1px solid rgba(255,106,0,.4);border-radius:999px;padding:7px 16px;background:rgba(255,106,0,.08)}
-.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}50%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
-h1{font-size:clamp(40px,7vw,74px);line-height:1.02;letter-spacing:-.035em;margin:20px 0 16px}
-h1 .o{background:linear-gradient(92deg,var(--orange),var(--orange2),var(--orange));
-background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-animation:shine 5s linear infinite}
-@keyframes shine{to{background-position:220% 0}}
-.lede{font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:740px;margin:0 auto 32px}
-.lede b{color:var(--text)}
-.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:42px}
-.stat{background:rgba(23,23,27,.85);border:1px solid var(--border);border-radius:16px;padding:16px 22px;min-width:156px;
-transition:transform .2s,border-color .2s}
-.stat:hover{transform:translateY(-4px);border-color:rgba(255,106,0,.55)}
-.stat b{display:block;font-size:27px;color:var(--orange);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.stat span{color:var(--muted);font-size:14px}
+.hero{padding:88px 0 72px}
+.hero h1{text-wrap:balance;font-size:clamp(38px,6vw,62px);line-height:1.08;letter-spacing:-.03em;
+  font-weight:720;margin:0 0 20px;max-width:15ch;overflow-wrap:break-word}
+.hero h1 .accent{color:var(--accent)}
+.hero p{font-size:20px;color:var(--muted);max-width:58ch;margin:0 0 32px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-note{margin-top:16px;color:var(--faint);font-size:15px}
+.enter{animation:enter .6s ease both}
+.enter.late{animation-delay:.12s}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-/* interactive demo */
-.demo{max-width:900px;margin:50px auto 0;background:rgba(23,23,27,.94);border:1px solid var(--border);
-border-radius:22px;padding:18px;text-align:left;box-shadow:0 34px 90px rgba(0,0,0,.55);
-animation:floaty 7s ease-in-out infinite}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.demo-bar{display:flex;gap:7px;margin-bottom:16px;align-items:center}
-.demo-bar i{width:12px;height:12px;border-radius:50%;background:var(--surface2);display:block}
-.demo-bar i:first-child{background:var(--orange)}
-.demo-bar span{margin-left:8px;color:var(--muted);font-size:13px;font-weight:600}
-.demo-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
-.demo-main{border:1px solid var(--border);border-radius:16px;padding:16px;background:var(--surface2)}
-.demo-file{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.demo-file b{font-size:16px}.demo-file span{color:var(--muted);font-size:13px}
-.thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.thumb{position:relative;border:2px solid var(--border);border-radius:10px;background:#fff;color:#333;
-aspect-ratio:3/4;cursor:pointer;padding:6px;font:inherit;transition:transform .15s,border-color .15s}
-.thumb:hover{transform:translateY(-3px)}
-.thumb .lines{display:block;height:62%;border-radius:4px;
-background:repeating-linear-gradient(#d8d8de 0 3px,transparent 3px 8px)}
-.thumb .pno{position:absolute;bottom:4px;left:0;right:0;font-size:11px;color:#666;font-weight:700}
-.thumb .tick{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;
-background:var(--orange);color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px;
-transform:scale(0);transition:transform .2s cubic-bezier(.2,1.8,.4,1)}
-.thumb.sel{border-color:var(--orange)}
+/* product panel: the real interface idea, drawn plainly */
+.panel{margin-top:56px;border-radius:14px;background:var(--paper);
+  box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:16px 24px;border-bottom:1px solid var(--line)}
+.panel-head b{font-weight:650}
+.panel-head span{color:var(--muted);font-size:15px}
+.panel-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)}
+.panel-main{padding:24px;border-right:1px solid var(--line)}
+.panel-side{padding:24px;background:var(--wash);display:flex;flex-direction:column}
+.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.thumb{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--paper);
+  aspect-ratio:3/4;cursor:pointer;padding:8px;font:inherit;color:var(--muted);
+  transition:transform .15s ease,border-color .15s ease}
+.thumb:hover{transform:translateY(-2px);border-color:var(--faint)}
+.thumb .lines{display:block;height:58%;border-radius:3px;
+  background:repeating-linear-gradient(var(--line) 0 3px,transparent 3px 9px)}
+.thumb .pno{position:absolute;bottom:6px;left:0;right:0;font-size:12px;font-weight:600}
+.thumb .tick{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-weight:700;display:grid;place-items:center;
+  font-size:13px;transform:scale(0);transition:transform .18s ease}
+.thumb.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .thumb.sel .tick{transform:scale(1)}
-.demo-hint{color:var(--muted);font-size:13px;margin:12px 2px 0}
-.demo-panel{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column}
-.demo-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);color:var(--muted)}
-.demo-row b{color:var(--text);text-align:right}
-.demo-row .live{color:var(--green)}
-.demo-print{margin-top:auto;background:linear-gradient(135deg,var(--orange),#ff8324);color:var(--on-orange);
-font-weight:800;text-align:center;border-radius:12px;padding:14px;border:0;font:inherit;cursor:pointer;width:100%;
-transition:transform .15s,box-shadow .15s;box-shadow:0 8px 24px rgba(255,106,0,.3)}
-.demo-print:hover{transform:translateY(-2px)}
-.demo-print:active{transform:scale(.98)}
-.paper-out{height:0;overflow:hidden;transition:height .5s ease}
-.paper-out.show{height:54px}
-.paper{margin:10px auto 0;width:72%;background:#fff;color:#333;border-radius:6px 6px 0 0;
-padding:10px 12px;font-size:12px;font-weight:700;text-align:center;
-box-shadow:0 -6px 24px rgba(0,0,0,.35);animation:slideout .6s ease}
-@keyframes slideout{from{transform:translateY(-70%)}to{transform:none}}
+.panel-hint{color:var(--muted);font-size:15px;margin:16px 0 0}
+.row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
+.row b{color:var(--ink);font-weight:620;text-align:right}
+.print-btn{margin-top:auto;padding-top:16px}
+.print-btn button{width:100%;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);
+  border-radius:var(--radius);padding:12px;font:inherit;font-weight:650;cursor:pointer;
+  transition:transform .15s ease,background-color .15s ease}
+.print-btn button:hover{background:var(--ink);border-color:var(--ink);transform:translateY(-1px)}
+.print-btn button:active{transform:none}
+.printed{color:var(--ok);font-weight:600;font-size:15px;margin:12px 0 0;min-height:24px}
 
-/* marquee */
-.marquee{border-block:1px solid var(--border);background:rgba(23,23,27,.7);overflow:hidden;padding:14px 0;margin-top:64px}
-.marquee-track{display:flex;gap:44px;width:max-content;animation:scroll 26s linear infinite;font-weight:750;color:var(--muted);white-space:nowrap}
-.marquee-track b{color:var(--orange)}
-.marquee:hover .marquee-track{animation-play-state:paused}
-@keyframes scroll{to{transform:translateX(-50%)}}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{text-wrap:balance;font-size:clamp(27px,4vw,38px);letter-spacing:-.025em;line-height:1.15;margin:0 0 12px;font-weight:700;max-width:24ch}
+.lede{color:var(--muted);font-size:18px;max-width:64ch;margin:0 0 40px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--line)}
+.fact{padding:24px 24px 24px 0}
+.fact + .fact{border-left:1px solid var(--line);padding-left:24px}
+.fact b{display:block;font-size:30px;letter-spacing:-.02em;font-weight:720}
+.fact span{color:var(--muted);font-size:15px}
 
-section{padding:68px 0}
-h2{font-size:clamp(28px,4.4vw,42px);letter-spacing:-.03em;margin:0 0 14px}
-.sub{color:var(--muted);max-width:780px;margin:0 0 32px;font-size:17px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.card{background:rgba(23,23,27,.92);border:1px solid var(--border);border-radius:16px;padding:22px;
-transition:transform .22s,border-color .22s,box-shadow .22s}
-.card:hover{transform:translateY(-5px);border-color:rgba(255,106,0,.55);box-shadow:0 18px 44px rgba(0,0,0,.45)}
-.card h3{margin:0 0 8px;font-size:18px}
-.card p{color:var(--muted);margin:0}
-.card .ico{font-size:26px;color:var(--orange);display:block;margin-bottom:12px;transition:transform .25s}
-.card:hover .ico{transform:scale(1.18) rotate(-4deg)}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.step{background:rgba(23,23,27,.92);border:1px solid var(--border);border-radius:16px;padding:26px 22px 22px;position:relative;
-transition:transform .22s,border-color .22s}
-.step:hover{transform:translateY(-5px);border-color:rgba(255,106,0,.55)}
-.step .n{position:absolute;top:-14px;left:18px;background:var(--orange);color:var(--on-orange);
-font-weight:900;border-radius:999px;width:30px;height:30px;display:grid;place-items:center;
-box-shadow:0 6px 16px rgba(255,106,0,.4)}
-.step p{color:var(--muted)}
-.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:rgba(23,23,27,.92)}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--border)}
-tr:last-child td{border-bottom:0}
-tbody tr{transition:background .15s}tbody tr:hover{background:rgba(255,106,0,.06)}
-th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
-td:first-child{font-weight:650}
-.yes{color:var(--green);font-weight:800}.no{color:#ef4444;font-weight:800}.mid{color:#f5a524;font-weight:800}
-ol.install{font-size:17px;line-height:1.9;color:var(--muted);padding-left:22px}
-ol.install b{color:var(--text)}
-details{background:rgba(23,23,27,.92);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:12px;
-transition:border-color .2s}
-details[open]{border-color:rgba(255,106,0,.5)}
-summary{font-weight:750;cursor:pointer;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:14px}
+.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.feature{padding:24px 0;border-top:1px solid var(--line)}
+.feature h3{margin:0 0 8px;font-size:18px;font-weight:650}
+.feature p{margin:0;color:var(--muted)}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.step .n{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:12px}
+.step h3{margin:0 0 8px;font-size:19px;font-weight:650}
+.step p{margin:0;color:var(--muted)}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px;font-size:16px}
+th,td{padding:12px 16px 12px 0;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:15px}
+td:first-child{font-weight:600}
+.yes{color:var(--ok);font-weight:650}
+.no{color:var(--bad);font-weight:650}
+.mid{color:var(--mid);font-weight:650}
+
+ol.install{font-size:18px;line-height:1.85;color:var(--muted);padding-left:24px;margin:0 0 32px}
+ol.install b{color:var(--ink);font-weight:650}
+
+details{border-top:1px solid var(--line);padding:20px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{font-weight:650;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--orange);font-weight:900;transition:transform .25s}
+summary::after{content:"+";color:var(--accent);font-weight:700;transition:transform .2s ease}
 details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--muted);animation:fadein .35s ease}
-@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-footer{border-top:1px solid var(--border);padding:38px 0 52px;color:var(--muted);background:rgba(11,11,13,.7)}
+details p{color:var(--muted);max-width:68ch;margin:12px 0 0}
 
-/* scroll reveal */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.3,1)}
-.reveal.in{opacity:1;transform:none}
-.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--muted);font-size:15px;background:var(--wash)}
+footer .links{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+footer a{color:var(--muted);font-weight:550}
+footer a:hover{color:var(--ink);text-decoration:none}
 
-@media(max-width:760px){.demo-grid{grid-template-columns:1fr}.nav-links a:not(.btn){display:none}
-.thumbs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){
+  .panel-body{grid-template-columns:minmax(0,1fr)}
+  .panel-main{border-right:0;border-bottom:1px solid var(--line)}
+  .features{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:minmax(0,1fr);gap:28px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fact:nth-child(3){border-left:0;padding-left:0}
+  .nav-links a:not(.btn){display:none}
+  .hero{padding:56px 0 48px}
+  section{padding:52px 0}
+}
+@media(max-width:480px){
+  .thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero-actions .btn{width:100%;text-align:center}
+}
 @media(prefers-reduced-motion:reduce){
-*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
-transition-duration:.01ms !important;scroll-behavior:auto !important}
-.reveal{opacity:1;transform:none}}
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
 </style>
 </head>
 <body>
-<div class="bg-fx" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
-
-<header id="site-header"><div class="wrap nav">
-  <a class="logo" href="./"><span class="logo-mark"></span><span>Print<b>Bridge</b></span></a>
-  <nav class="nav-links">
-    <a href="#features">Features</a><a href="#how">How it works</a>
-    <a href="#install">Install</a><a href="#faq">FAQ</a>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav">
+  <a class="logo" href="./"><span class="logo-mark" aria-hidden="true"></span><span>Print<b>Bridge</b></span></a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#install">Install</a>
+    <a href="#faq">Questions</a>
     <a href="https://github.com/surya-alluri/printbridge">GitHub</a>
-    <a class="btn" style="padding:10px 18px" href="https://github.com/surya-alluri/printbridge/releases/latest">Download</a>
+    <a class="btn small" href="https://github.com/surya-alluri/printbridge/releases/latest">Download</a>
   </nav>
 </div></header>
 
+<main id="main">
 <div class="hero"><div class="wrap">
-  <div class="kicker reveal in"><span class="dot"></span> Free &amp; open source · Linux</div>
-  <h1 class="reveal in">Print to your Wi-Fi printer.<br><span class="o">No ads. No cloud.</span></h1>
-  <p class="lede reveal in">Your printer's own app is buggy. The third-party app shows ads.
-  PrintBridge is the third option: a tiny Linux app with a <b>graphical setup</b> that
-  sends PDFs and photos straight to your printer — from the laptop or any other device.</p>
-  <div class="hero-cta reveal in">
-    <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download for Linux (.deb)</a>
-    <a class="btn ghost" href="https://github.com/surya-alluri/printbridge">View on GitHub</a>
+  <h1 class="enter">Printing without <span class="accent">ads or cloud.</span></h1>
+  <p class="enter late">PrintBridge is a small Linux app with a graphical setup. It sends PDFs
+  and photos straight to your printer, from the laptop or any other device on your network.</p>
+  <div class="hero-actions enter late">
+    <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download for Linux</a>
+    <a class="btn quiet" href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Read the guide</a>
   </div>
-  <div class="stats reveal in">
-    <div class="stat"><b><span data-count="12">0</span> MB</b><span>RAM while running</span></div>
-    <div class="stat"><b><span data-count="8">0</span> MB</b><span>single binary, no Electron</span></div>
-    <div class="stat"><b>0</b><span>ads, accounts, uploads</span></div>
-    <div class="stat"><b><span data-count="1">0</span> min</b><span>graphical setup, no terminal</span></div>
-  </div>
+  <p class="hero-note enter late">Free and open source. About 12 MB of RAM. No account.</p>
 
-  <div class="demo reveal" id="demo">
-    <div class="demo-bar"><i></i><i></i><i></i><span>PrintBridge — live demo, try it</span></div>
-    <div class="demo-grid">
-      <div class="demo-main">
-        <div class="demo-file"><b>exam-notes.pdf</b><span>PDF · 6 pages</span></div>
+  <div class="panel" aria-label="Interactive demonstration of exact page selection">
+    <div class="panel-head"><b>exam-notes.pdf</b><span>PDF, 6 pages. Try selecting pages.</span></div>
+    <div class="panel-body">
+      <div class="panel-main">
         <div class="thumbs" id="demo-thumbs"></div>
-        <p class="demo-hint">Tap pages to print only those pages — exactly like the real app.</p>
+        <p class="panel-hint">Select pages to print only those pages. Select none to print all.</p>
       </div>
-      <div class="demo-panel">
-        <div class="demo-row"><span>Printer</span><b><span class="live">●</span> Canon · idle</b></div>
-        <div class="demo-row"><span>Pages</span><b id="demo-pages">All 6</b></div>
-        <div class="demo-row"><span>Sides</span><b>One-sided</b></div>
-        <div class="demo-row"><span>Colour</span><b>Black &amp; white</b></div>
-        <div class="demo-row"><span>Summary</span><b id="demo-summary">6 pages ≈ 6 sheets</b></div>
-        <div class="paper-out" id="paper-out"><div class="paper" id="paper">⎙ Printed</div></div>
-        <button class="demo-print" id="demo-print" type="button">Print</button>
+      <div class="panel-side">
+        <div class="row"><span>Printer</span><b>Canon, idle</b></div>
+        <div class="row"><span>Pages</span><b id="demo-pages">All 6</b></div>
+        <div class="row"><span>Text</span><b>Bold on paper</b></div>
+        <div class="row"><span>Summary</span><b id="demo-summary">6 pages, 6 sheets</b></div>
+        <div class="print-btn">
+          <button id="demo-print" type="button">Print</button>
+          <p class="printed" id="printed" aria-live="polite"></p>
+        </div>
       </div>
     </div>
   </div>
 </div></div>
 
-<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee-track"></div></div>
+<section aria-label="Key facts"><div class="wrap">
+  <div class="facts">
+    <div class="fact"><b>12 MB</b><span>RAM while running</span></div>
+    <div class="fact"><b>8 MB</b><span>One binary. No Electron.</span></div>
+    <div class="fact"><b>0</b><span>Ads, accounts, uploads</span></div>
+    <div class="fact"><b>1 minute</b><span>Graphical setup, no terminal</span></div>
+  </div>
+</div></section>
 
 <section id="features"><div class="wrap">
-  <h2 class="reveal">Everything the ad-filled apps do. Minus the ads.</h2>
-  <p class="sub reveal">Built for Canon Wi-Fi printers, works with any IPP / AirPrint / IPP Everywhere
-  printer and CUPS queues already on your Linux machine.</p>
-  <div class="grid">
-    <div class="card reveal"><span class="ico">⎙</span><h3>Documents &amp; photos</h3>
-      <p>PDF, JPG, PNG, GIF, WEBP, BMP, TIFF and text. Office files too when LibreOffice is installed. Multiple photos group onto sheets.</p></div>
-    <div class="card reveal d1"><span class="ico">⚙</span><h3>Full print settings</h3>
-      <p>Copies, collate, colour/B&amp;W, duplex, paper size &amp; type, quality, orientation, scaling, pages-per-sheet, reverse order, rotation. Options your printer lacks are disabled with an explanation — never faked.</p></div>
-    <div class="card reveal d2"><span class="ico">▤</span><h3>Preview &amp; exact pages</h3>
-      <p>Every page as a thumbnail. Tap to preview, tick pages to print only those pages. All / Odd / Even shortcuts for manual duplex.</p></div>
-    <div class="card reveal"><span class="ico">◎</span><h3>Finds your printer</h3>
-      <p>Automatic discovery, CUPS queues, network scan, add-by-IP — and driver-only printers like Canon LBP lasers shown with step-by-step guidance, not silence.</p></div>
-    <div class="card reveal d1"><span class="ico">▣</span><h3>Smart format handling</h3>
-      <p>PDF-capable printers get the PDF untouched. Canon inkjets that only accept raster get pages rendered locally — still no upload.</p></div>
-    <div class="card reveal d2"><span class="ico">☰</span><h3>Queue &amp; history</h3>
-      <p>Live job status from the printer, cancel, ink levels when the printer reports them, and plain-English errors with fix hints.</p></div>
-    <div class="card reveal"><span class="ico">★</span><h3>Presets</h3>
-      <p>“Exam notes · B/W duplex”, “Photo · glossy 4×6” — save your own one-tap settings. Last-used settings are remembered.</p></div>
-    <div class="card reveal d1"><span class="ico">▦</span><h3>Print from any device</h3>
-      <p>Optional home-Wi-Fi access with a PIN. Open PrintBridge in Safari, add to home screen, print. No app install.</p></div>
-    <div class="card reveal d2"><span class="ico">⬢</span><h3>Private by design</h3>
-      <p>Files go device → PrintBridge → printer, all inside your network. Uploads auto-delete. No telemetry, ever.</p></div>
-    <div class="card reveal"><span class="ico">Aa</span><h3>Easy to read, easy to check</h3>
-      <p>Bold text on paper, text-size options, paste or drag a file anywhere, Ctrl+P to print, and one-tap “Check my setup” diagnostics in plain English.</p></div>
+  <h2>What it does</h2>
+  <p class="lede">Everything needed to print well, and nothing that reports back.
+  Works with Canon Wi-Fi printers, any IPP or AirPrint printer, and CUPS queues.</p>
+  <div class="features">
+    <div class="feature"><h3>Preview and exact pages</h3>
+      <p>Every page as a thumbnail. Select pages to print only those pages, with All, Odd and Even shortcuts for manual duplex.</p></div>
+    <div class="feature"><h3>Bold text on paper</h3>
+      <p>One setting thickens the printed text itself, so documents are easier to read. Exact page selection still applies.</p></div>
+    <div class="feature"><h3>Full print settings</h3>
+      <p>Copies, collate, colour or black and white, duplex, paper size and type, quality, orientation, scaling, pages per sheet, reverse order and rotation. Settings your printer cannot do are disabled, with the reason shown.</p></div>
+    <div class="feature"><h3>Finds your printer</h3>
+      <p>Automatic discovery, CUPS queues, network scan and add by IP address. Printers that need a manufacturer driver are shown with setup guidance instead of being silently missed.</p></div>
+    <div class="feature"><h3>Documents and photos</h3>
+      <p>PDF, JPG, PNG, GIF, WEBP, BMP, TIFF and text. Office documents work when LibreOffice is installed. Several photos group onto sheets.</p></div>
+    <div class="feature"><h3>Print from any device</h3>
+      <p>Optional access for other devices on your home network, protected by a PIN. It opens in a browser, so there is nothing to install.</p></div>
+    <div class="feature"><h3>Presets and memory</h3>
+      <p>Save settings combinations for one-tap reuse. Your last-used settings are remembered for next time.</p></div>
+    <div class="feature"><h3>Plain-English checks</h3>
+      <p>Queue with live status and ink levels where reported, plus a one-tap setup check that says what works and what to fix.</p></div>
   </div>
 </div></section>
 
 <section id="how"><div class="wrap">
-  <h2 class="reveal">Why not just a website?</h2>
-  <p class="sub reveal">Because browsers deliberately cannot discover or talk to printers on your
-  Wi-Fi — that same protection stops random websites scanning your home network.
-  So PrintBridge is a tiny local helper with a web interface: the honest architecture
-  that actually works, including from iOS.</p>
-  <div class="flow">
-    <div class="step reveal"><span class="n">1</span><h3>Install graphically</h3>
-      <p>Download the .deb, double-click, Install. Open PrintBridge from your app menu.</p></div>
-    <div class="step reveal d1"><span class="n">2</span><h3>Setup wizard</h3>
-      <p>It finds your printer, you pick it, print a test page, choose device access. Done.</p></div>
-    <div class="step reveal d2"><span class="n">3</span><h3>Print from anywhere at home</h3>
-      <p>Drop a file on the laptop, or open PrintBridge on another device. The job goes straight to the printer.</p></div>
+  <h2>Why it is an app, not a website</h2>
+  <p class="lede">Browsers cannot discover or talk to printers on your network. That protection
+  stops random websites scanning your home. PrintBridge is a small helper on your Linux
+  computer with a web interface, which is the arrangement that actually works.</p>
+  <div class="steps">
+    <div class="step"><div class="n">Step 1</div><h3>Install graphically</h3>
+      <p>Download the package, double-click it, choose Install, then open PrintBridge from your app menu.</p></div>
+    <div class="step"><div class="n">Step 2</div><h3>Run the setup wizard</h3>
+      <p>It finds your printer. You pick it, print a test page, and choose whether other devices may print.</p></div>
+    <div class="step"><div class="n">Step 3</div><h3>Print</h3>
+      <p>Drop a file, paste an image, or open PrintBridge on another device. The job goes straight to the printer.</p></div>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <h2 class="reveal">Honest comparison</h2>
-  <p class="sub reveal">Including what PrintBridge does <em>not</em> do.</p>
-  <div class="table-wrap reveal"><table>
-    <thead><tr><th></th><th>PrintBridge</th><th>NokoPrint-style apps</th><th>Printer maker app</th></tr></thead>
+  <h2>An honest comparison</h2>
+  <p class="lede">Including the things PrintBridge does not do.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col"></th><th scope="col">PrintBridge</th><th scope="col">Ad-supported printing apps</th><th scope="col">Printer maker app</th></tr></thead>
     <tbody>
-    <tr><td>Ads</td><td class="yes">None</td><td class="no">Yes / pay to remove</td><td class="mid">Promotions</td></tr>
-    <tr><td>File uploaded to cloud</td><td class="yes">Never</td><td class="mid">Depends</td><td class="mid">Often</td></tr>
+    <tr><td>Ads</td><td class="yes">None</td><td class="no">Yes, or pay to remove</td><td class="mid">Promotions</td></tr>
+    <tr><td>File uploaded to a cloud</td><td class="yes">Never</td><td class="mid">Depends</td><td class="mid">Often</td></tr>
     <tr><td>Account required</td><td class="yes">No</td><td class="mid">Sometimes</td><td class="no">Usually</td></tr>
-    <tr><td>Print from Linux</td><td class="yes">Yes — native</td><td class="no">Mobile only</td><td class="no">Rarely</td></tr>
+    <tr><td>Print from Linux</td><td class="yes">Yes</td><td class="no">Mobile only</td><td class="no">Rarely</td></tr>
     <tr><td>Print from other devices</td><td class="yes">Browser, no install</td><td class="yes">App</td><td class="yes">App</td></tr>
-    <tr><td>RAM / size</td><td class="yes">~12 MB / 8 MB</td><td class="mid">—</td><td class="no">Heavy</td></tr>
-    <tr><td>Cloud drive / email login</td><td class="no">No — by design</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-    <tr><td>Scanning</td><td class="mid">Roadmap</td><td class="no">No</td><td class="yes">Yes</td></tr>
-    <tr><td>Open source</td><td class="yes">MIT OR Apache-2.0</td><td class="no">No</td><td class="no">No</td></tr>
+    <tr><td>Exact page selection</td><td class="yes">Yes</td><td class="mid">Varies</td><td class="mid">Varies</td></tr>
+    <tr><td>Cloud drive login</td><td class="no">No, by design</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Scanning</td><td class="mid">Planned</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Open source</td><td class="yes">MIT or Apache-2.0</td><td class="no">No</td><td class="no">No</td></tr>
     </tbody>
   </table></div>
 </div></section>
 
 <section id="install"><div class="wrap">
-  <h2 class="reveal">Install on Linux Mint / Ubuntu / Debian</h2>
-  <p class="sub reveal">No terminal at any step.</p>
-  <ol class="install reveal">
-    <li><b>Download</b> the <b>.deb</b> file from the latest release.</li>
-    <li><b>Double-click</b> it → <b>Install</b> → enter your password.</li>
-    <li>Open your <b>app menu</b>, search <b>PrintBridge</b>, click it.</li>
-    <li>The <b>setup wizard</b> opens in your browser: pick your printer, print a test page, done.</li>
+  <h2>Install on Linux Mint, Ubuntu or Debian</h2>
+  <p class="lede">No terminal at any step. Builds are available for 64-bit Intel and AMD,
+  and for ARM devices such as Raspberry Pi.</p>
+  <ol class="install">
+    <li><b>Download</b> the .deb package from the latest release.</li>
+    <li><b>Double-click</b> it, choose <b>Install</b>, and enter your password.</li>
+    <li>Open your <b>app menu</b>, search for <b>PrintBridge</b>, and open it.</li>
+    <li>The <b>setup wizard</b> opens in your browser. Pick your printer and print a test page.</li>
   </ol>
-  <p class="reveal">
-    <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download latest release</a>
-    <a class="btn ghost" href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Read the full guide</a>
-  </p>
-  <p class="sub reveal">Works on 64-bit Intel/AMD and ARM (Raspberry Pi). AppImage and tarball
-  builds are on the releases page for other distros.</p>
+  <div class="hero-actions">
+    <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download the latest release</a>
+    <a class="btn quiet" href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Read the full guide</a>
+  </div>
 </div></section>
 
 <section id="faq"><div class="wrap">
-  <h2 class="reveal">FAQ</h2>
-  <details class="reveal"><summary>Is my file uploaded anywhere?</summary>
-    <p>No. The file travels from your device to PrintBridge on your Linux computer to your
-    printer — all inside your home network. There is no server, account, analytics or ads.</p></details>
-  <details class="reveal"><summary>My printer is on a different Wi-Fi network. Will it work?</summary>
-    <p>PrintBridge must be able to reach the printer. Options: move the printer onto the
-    same network, give the Linux computer a second connection to the printer's network
-    (ethernet cable or USB Wi-Fi adapter — it stays on your main network too), or, if the
-    two networks are routed together, add the printer by IP address in the Printers tab.
-    Discovery alone cannot cross routers; that is a networking rule, not a PrintBridge limit.</p></details>
-  <details class="reveal"><summary>Which printers work?</summary>
-    <p>Any printer speaking IPP, AirPrint or IPP Everywhere — most Canon PIXMA/MAXIFY,
-    HP, Epson and Brother Wi-Fi models — plus any printer already set up in CUPS on your
-    Linux machine, including USB printers. Driver-only models such as Canon LBP lasers
-    work through a one-time CUPS driver setup, with guidance inside PrintBridge.</p></details>
-  <details class="reveal"><summary>Why does it open in my browser?</summary>
-    <p>That is the interface — it keeps PrintBridge tiny (~12 MB RAM), works identically on
-    the laptop and your other devices, and needs no app store. It is served locally by PrintBridge
-    itself, not from the internet.</p></details>
-  <details class="reveal"><summary>Can it scan?</summary>
-    <p>Not yet. Scanning via eSCL/AirScan is on the roadmap. Printing is the current mission.</p></details>
-  <details class="reveal"><summary>Windows or macOS?</summary>
-    <p>Linux first — it was built for a Linux Mint home server. The core is portable Go;
-    other platforms are a roadmap item if people ask.</p></details>
+  <h2>Questions</h2>
+  <details><summary>Is my file uploaded anywhere?</summary>
+    <p>No. The file travels from your device to PrintBridge on your Linux computer, then to
+    your printer, all inside your home network. There is no server, account, analytics or advertising.</p></details>
+  <details><summary>My printer is on a different network. Will it work?</summary>
+    <p>PrintBridge must be able to reach the printer. Move the printer onto the same network,
+    give the Linux computer a second connection to the printer network, or add the printer by
+    IP address if the two networks are routed together. Discovery alone cannot cross routers.</p></details>
+  <details><summary>Which printers work?</summary>
+    <p>Any printer speaking IPP, AirPrint or IPP Everywhere, which covers most Canon, HP,
+    Epson and Brother Wi-Fi models, plus any printer already set up in CUPS. Models that need
+    a manufacturer driver, such as Canon LBP lasers, work through a one-time CUPS setup,
+    with guidance inside PrintBridge.</p></details>
+  <details><summary>Why does it open in a browser?</summary>
+    <p>That is the interface. It keeps PrintBridge small, works the same on the laptop and on
+    other devices, and needs no app store. PrintBridge serves it locally, not from the internet.</p></details>
+  <details><summary>Can it scan?</summary>
+    <p>Not yet. Scanning is planned. Printing is the current focus, and it is done properly.</p></details>
 </div></section>
+</main>
 
 <footer><div class="wrap">
-  <p><b style="color:var(--text)">PrintBridge</b> by Surya Alluri ·
-  <a href="https://github.com/surya-alluri/printbridge">GitHub</a> ·
-  <a href="https://github.com/surya-alluri/printbridge/releases">Releases</a> ·
-  <a href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Documentation</a> ·
-  <a href="https://github.com/surya-alluri/Homecoming">Homecoming</a></p>
-  <p>Free and open source under MIT OR Apache-2.0. Real-printer feedback welcome in GitHub issues.</p>
+  <div class="links">
+    <a href="https://github.com/surya-alluri/printbridge">GitHub</a>
+    <a href="https://github.com/surya-alluri/printbridge/releases">Releases</a>
+    <a href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Documentation</a>
+    <a href="https://github.com/surya-alluri/Homecoming">Homecoming</a>
+  </div>
+  <p>PrintBridge by Surya Alluri. Free and open source under MIT or Apache-2.0.
+  Real-printer feedback is welcome in GitHub issues.</p>
 </div></footer>
 
 <script>
 "use strict";
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* sticky header shadow */
-const header = document.getElementById("site-header");
-addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 10), {passive:true});
-
-/* scroll reveal */
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-}), {threshold:.12});
-document.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el));
-
-/* animated counters */
-document.querySelectorAll("[data-count]").forEach(el => {
-  const target = +el.dataset.count;
-  if (reduced) { el.textContent = target; return; }
-  const t0 = performance.now(), dur = 1100;
-  (function tick(t) {
-    const p = Math.min(1, (t - t0) / dur);
-    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-    if (p < 1) requestAnimationFrame(tick);
-  })(t0);
-});
-
-/* marquee */
-const words = ["No ads","No cloud","No account","Page preview","Exact pages","Duplex aware",
-  "Print from any device","~12 MB RAM","Open source","Graphical setup","Files stay home"];
-const seq = words.map(w => `<span><b>⎙</b> ${w}</span>`).join("");
-document.getElementById("marquee-track").innerHTML = seq + seq;
-
-/* interactive exact-pages demo */
 const thumbsBox = document.getElementById("demo-thumbs");
 const selected = new Set();
 function demoUpdate() {
   const n = selected.size || 6;
   document.getElementById("demo-pages").textContent =
-    selected.size ? [...selected].sort((a,b)=>a-b).join(", ") : "All 6";
+    selected.size ? [...selected].sort((a, b) => a - b).join(", ") : "All 6";
   document.getElementById("demo-summary").textContent =
-    `${n} page${n===1?"":"s"} ≈ ${n} sheet${n===1?"":"s"}`;
+    n + (n === 1 ? " page, 1 sheet" : " pages, " + n + " sheets");
 }
 for (let p = 1; p <= 6; p++) {
   const b = document.createElement("button");
-  b.type = "button"; b.className = "thumb";
-  b.setAttribute("aria-label", "Toggle page " + p);
-  b.innerHTML = `<span class="tick">✓</span><span class="lines"></span><span class="pno">Page ${p}</span>`;
+  b.type = "button";
+  b.className = "thumb";
+  b.setAttribute("aria-label", "Select page " + p);
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = '<span class="tick" aria-hidden="true">✓</span><span class="lines" aria-hidden="true"></span><span class="pno">Page ' + p + "</span>";
   b.addEventListener("click", () => {
-    selected.has(p) ? selected.delete(p) : selected.add(p);
+    if (selected.has(p)) selected.delete(p); else selected.add(p);
     b.classList.toggle("sel", selected.has(p));
+    b.setAttribute("aria-pressed", String(selected.has(p)));
     demoUpdate();
   });
   thumbsBox.appendChild(b);
@@ -410,10 +378,9 @@ for (let p = 1; p <= 6; p++) {
 demoUpdate();
 document.getElementById("demo-print").addEventListener("click", () => {
   const n = selected.size || 6;
-  const out = document.getElementById("paper-out");
-  document.getElementById("paper").textContent =
-    `⎙ Printed ${n} page${n===1?"":"s"}${selected.size ? " ("+[...selected].sort((a,b)=>a-b).join(", ")+")" : ""} — only those.`;
-  out.classList.remove("show"); void out.offsetWidth; out.classList.add("show");
+  document.getElementById("printed").textContent =
+    "Printed " + n + (n === 1 ? " page." : " pages.") +
+    (selected.size ? " Only the selected pages." : "");
 });
 </script>
 </body>
