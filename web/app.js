@@ -584,7 +584,7 @@ function renderSettings() {
   segmented("#cfg-theme", s.theme || "dark");
   document.body.classList.toggle("light", s.theme === "light");
   $("#lan-address").textContent = s.lanAccess && s.lanIP
-    ? `Open on phone/iPad: http://${s.lanIP}:${s.port}/` : "";
+    ? `Open on other devices: http://${s.lanIP}:${s.port}/` : "";
   $("#about-text").textContent =
     `PrintBridge ${s.version} · free & open source (MIT OR Apache-2.0) · ` +
     `CUPS ${s.cupsAvailable ? "found" : "not found"} · PDF renderer ${s.rendererAvailable ? "found" : "not found"} · ` +
@@ -709,7 +709,7 @@ function renderWizard() {
     const s = state.status;
     const addr = s.lanIP ? `http://${s.lanIP}:${s.port}/` : `http://127.0.0.1:${s.port}/`;
     body.innerHTML = `
-      <h2>Print from your phone or iPad too</h2>
+      <h2>Print from your other devices too</h2>
       <label class="check big-check"><input type="checkbox" id="wizard-lan" ${s.lanAccess ? "checked" : ""}>
         <span><b>Allow printing from devices on home Wi-Fi</b><br>
         <small class="muted">Restart PrintBridge after setup for this to take effect. Add a PIN in Settings to protect it.</small></span>
@@ -717,7 +717,7 @@ function renderWizard() {
       <label class="check big-check"><input type="checkbox" id="wizard-autostart" ${s.autostart ? "checked" : ""}>
         <span><b>Start PrintBridge when I log in</b></span>
       </label>
-      <p class="muted">Then open this address on your phone or iPad and add it to the home screen:</p>
+      <p class="muted">Then open this address on your other devices and add it to the home screen:</p>
       <div class="kbd-address">${esc(addr)}</div>`;
   }
 }
