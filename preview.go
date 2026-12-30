@@ -18,6 +18,19 @@ import (
 )
 
 var previewMu sync.Mutex
+
+// deleteUploadFiles removes temp upload + preview artefacts. Original
+// local files (outside temp) are never touched.
+func deleteUploadFiles(token string, files []uploadedFile) {
+	previewMu.Lock()
+	delete(previewPDFs, token)
+	previewMu.Unlock()
+	os.RemoveAll(filepath.Join(os.TempDir(), "printbridge-preview-"+token))
+	if len(files) > 0 && strings.HasPrefix(files[0].Path, os.TempDir()) {
+		os.RemoveAll(filepath.Dir(files[0].Path))
+	}
+}
+
 var previewPDFs = map[string]string{} // upload token -> converted PDF path
 
 // previewPDFPath returns a PDF for previewing the upload, converting
@@ -94,7 +107,7 @@ func (s *server) handlePreview(w http.ResponseWriter, r *http.Request) {
 		}
 		img = resizeToWidth(img, maxW)
 		w.Header().Set("Content-Type", "image/jpeg")
-		w.Header().Set("Cache-Control", "private, max-age=1800")
+		w.Header().Set("Cache-Control", "no-store")
 		jpeg.Encode(w, img, &jpeg.Options{Quality: 82})
 		return
 	}
@@ -135,7 +148,7 @@ func (s *server) handlePreview(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.Header().Set("Content-Type", "image/jpeg")
-	w.Header().Set("Cache-Control", "private, max-age=1800")
+	w.Header().Set("Cache-Control", "no-store")
 	http.ServeFile(w, r, outFile)
 }
 

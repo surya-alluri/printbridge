@@ -29,7 +29,7 @@ import (
 //go:embed web
 var webFS embed.FS
 
-var version = "0.2.2"
+var version = "0.3.0"
 
 type server struct {
 	store *store
@@ -239,7 +239,7 @@ func (s *server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"version": version, "setupDone": cfg.SetupDone, "port": cfg.Port,
 		"lanAccess": cfg.LANAccess, "lanIP": lanIP(), "pinSet": cfg.PIN != "",
 		"defaultPrinter": cfg.DefaultPrinter, "defaults": cfg.Defaults,
-		"presets": cfg.Presets, "theme": cfg.Theme, "retainFiles": cfg.RetainFiles, "textSize": cfg.TextSize,
+		"presets": cfg.Presets, "theme": cfg.Theme, "textSize": cfg.TextSize,
 		"cupsAvailable":        cupsAvailable(),
 		"rendererAvailable":    lookPathAny("pdftoppm", "mutool", "gs") != "",
 		"libreOfficeAvailable": lookPathAny("libreoffice", "soffice") != "",
@@ -473,15 +473,13 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.uploads[token] = files
 	s.mu.Unlock()
-	// Clean up abandoned uploads after 30 minutes.
+	// Clean up abandoned uploads after 10 minutes.
 	go func() {
-		time.Sleep(30 * time.Minute)
+		time.Sleep(10 * time.Minute)
 		s.mu.Lock()
 		if fs, ok := s.uploads[token]; ok {
 			delete(s.uploads, token)
-			if len(fs) > 0 {
-				os.RemoveAll(filepath.Dir(fs[0].Path))
-			}
+			deleteUploadFiles(token, fs)
 		}
 		s.mu.Unlock()
 	}()
@@ -560,19 +558,15 @@ func (s *server) handlePrint(w http.ResponseWriter, r *http.Request) {
 		ID: newID("job"), Name: jobName, PrinterID: printer.ID, Printer: printer.Name,
 		Status: "sending", CreatedAt: time.Now(), UpdatedAt: time.Now(),
 	})
-	cfg := s.store.snapshot()
 	// Remember these settings so the next print starts where this one left off.
 	s.store.update(func(c *Config) { c.Defaults = in.Settings })
 	go func() {
 		detail, ippID, err := executePrint(printRequest{
 			Printer: printer, Settings: in.Settings, Files: files, JobName: jobName,
 		})
-		if !cfg.RetainFiles && len(files) > 0 {
-			// Only delete temp uploads, never the user's original file.
-			if strings.HasPrefix(files[0].Path, os.TempDir()) {
-				os.RemoveAll(filepath.Dir(files[0].Path))
-			}
-		}
+		// Privacy: always delete temp uploads + previews immediately after
+		// sending. Never delete a user's original local file.
+		deleteUploadFiles(in.Token, files)
 		if err != nil {
 			s.store.updateJob(job.ID, func(j *Job) {
 				j.Status = "failed"
@@ -647,8 +641,7 @@ func (s *server) handleTestPage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) handleJobs(w http.ResponseWriter, r *http.Request) {
-	cfg := s.store.snapshot()
-	writeJSON(w, map[string]any{"jobs": cfg.Jobs})
+	writeJSON(w, map[string]any{"jobs": s.store.jobsSnapshot()})
 }
 
 func (s *server) handleCancelJob(w http.ResponseWriter, r *http.Request) {
@@ -656,8 +649,7 @@ func (s *server) handleCancelJob(w http.ResponseWriter, r *http.Request) {
 		ID string `json:"id"`
 	}
 	readJSON(r, &in)
-	cfg := s.store.snapshot()
-	for _, j := range cfg.Jobs {
+	for _, j := range s.store.jobsSnapshot() {
 		if j.ID == in.ID {
 			if p, ok := s.store.printerByID(j.PrinterID); ok {
 				var err error
@@ -680,7 +672,7 @@ func (s *server) handleCancelJob(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) handleClearJobs(w http.ResponseWriter, r *http.Request) {
-	s.store.update(func(c *Config) { c.Jobs = nil })
+	s.store.clearJobs()
 	writeJSON(w, map[string]any{"ok": true})
 }
 
@@ -715,12 +707,11 @@ func (s *server) handlePresets(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	var in struct {
-		LANAccess   *bool          `json:"lanAccess"`
-		PIN         *string        `json:"pin"`
-		RetainFiles *bool          `json:"retainFiles"`
-		Theme       *string        `json:"theme"`
-		TextSize    *string        `json:"textSize"`
-		Defaults    *PrintSettings `json:"defaults"`
+		LANAccess *bool          `json:"lanAccess"`
+		PIN       *string        `json:"pin"`
+		Theme     *string        `json:"theme"`
+		TextSize  *string        `json:"textSize"`
+		Defaults  *PrintSettings `json:"defaults"`
 	}
 	readJSON(r, &in)
 	restartNeeded := false
@@ -731,9 +722,6 @@ func (s *server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		if in.PIN != nil {
 			c.PIN = *in.PIN
-		}
-		if in.RetainFiles != nil {
-			c.RetainFiles = *in.RetainFiles
 		}
 		if in.Theme != nil {
 			c.Theme = *in.Theme

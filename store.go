@@ -126,16 +126,15 @@ type Config struct {
 	Printers       []Printer     `json:"printers"`
 	Presets        []Preset      `json:"presets"`
 	Defaults       PrintSettings `json:"defaults"`
-	RetainFiles    bool          `json:"retainFiles"`
 	Theme          string        `json:"theme"`
 	TextSize       string        `json:"textSize,omitempty"` // normal | large | larger
-	Jobs           []Job         `json:"jobs"`
 }
 
 type store struct {
 	mu   sync.Mutex
 	path string
 	cfg  Config
+	jobs []Job // live queue only: memory-only, never written to disk
 }
 
 func configDir() string {
@@ -174,9 +173,10 @@ func loadStore() (*store, error) {
 	if s.cfg.Printers == nil {
 		s.cfg.Printers = []Printer{}
 	}
-	if s.cfg.Jobs == nil {
-		s.cfg.Jobs = []Job{}
-	}
+	s.jobs = []Job{}
+	// Privacy migration: rewrite config so any legacy retainFiles/jobs
+	// fields (incl. old filenames) are erased from disk on upgrade.
+	s.saveLocked()
 	if s.cfg.Presets == nil {
 		s.cfg.Presets = []Preset{}
 	}
@@ -256,23 +256,28 @@ func (s *store) printerByID(id string) (Printer, bool) {
 func (s *store) addJob(j Job) Job {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.cfg.Jobs = append([]Job{j}, s.cfg.Jobs...)
-	if len(s.cfg.Jobs) > 100 {
-		s.cfg.Jobs = s.cfg.Jobs[:100]
+	s.jobs = append([]Job{j}, s.jobs...)
+	if len(s.jobs) > 100 {
+		s.jobs = s.jobs[:100]
 	}
-	s.saveLocked()
 	return j
 }
 
 func (s *store) updateJob(id string, fn func(*Job)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for i := range s.cfg.Jobs {
-		if s.cfg.Jobs[i].ID == id {
-			fn(&s.cfg.Jobs[i])
-			s.cfg.Jobs[i].UpdatedAt = time.Now()
+	for i := range s.jobs {
+		if s.jobs[i].ID == id {
+			fn(&s.jobs[i])
+			s.jobs[i].UpdatedAt = time.Now()
 			break
 		}
 	}
-	s.saveLocked()
 }
+
+func (s *store) jobsSnapshot() []Job {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]Job{}, s.jobs...)
+}
+func (s *store) clearJobs() { s.mu.Lock(); defer s.mu.Unlock(); s.jobs = []Job{} }
