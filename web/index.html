@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrintBridge — print without ads or cloud</title>
+<meta name="description" content="Print PDFs and photos to your Wi-Fi printer from Linux. No ads, no cloud, files stay on your network.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="rail" aria-label="Main">
+    <div class="logo"><span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Print<b>Bridge</b></span></div>
+    <nav>
+      <button class="nav-btn active" data-screen="print"><span class="nav-ico">⎙</span>Print</button>
+      <button class="nav-btn" data-screen="printers"><span class="nav-ico">▣</span>Printers</button>
+      <button class="nav-btn" data-screen="queue"><span class="nav-ico">☰</span>Queue</button>
+      <button class="nav-btn" data-screen="settings"><span class="nav-ico">⚙</span>Settings</button>
+    </nav>
+    <div class="rail-foot">
+      <div id="rail-printer" class="rail-printer">No printer yet</div>
+      <div class="rail-ver" id="rail-ver"></div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <h1 id="screen-title">Print</h1>
+      <div id="printer-chip" class="chip" title="Active printer"></div>
+    </header>
+
+    <!-- PRINT -->
+    <section id="screen-print" class="screen active">
+      <div class="print-grid">
+        <div class="print-left">
+          <div id="dropzone" tabindex="0" role="button" aria-label="Choose files to print">
+            <div class="dz-icon" aria-hidden="true">⎙</div>
+            <p class="dz-title">Drop a PDF or photo here</p>
+            <p class="dz-sub">or tap to browse · paste an image · multiple photos group onto sheets</p>
+            <p class="dz-formats">PDF · JPG · PNG · GIF · WEBP · TXT · Office (with LibreOffice)</p>
+            <input type="file" id="file-input" multiple hidden
+              accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.bmp,.tif,.tiff,.txt,.md,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.csv">
+          </div>
+          <div id="file-card" class="card hidden">
+            <div id="preview-box"><div id="preview-empty">Preview</div></div>
+            <div class="file-meta">
+              <div id="file-name" class="file-name"></div>
+              <div id="file-info" class="muted"></div>
+              <div class="row gap">
+                <button id="rotate-btn" class="btn ghost small">Rotate 90°</button>
+                <button id="clear-file-btn" class="btn ghost small">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div id="presets-row" class="presets-row" aria-label="Presets"></div>
+        </div>
+
+        <div class="print-right card">
+          <h2>Print settings</h2>
+          <label class="field"><span>Printer</span>
+            <select id="set-printer"></select>
+          </label>
+          <div class="grid2">
+            <label class="field"><span>Copies</span>
+              <div class="stepper">
+                <button type="button" id="copies-minus" aria-label="Fewer copies">−</button>
+                <input id="set-copies" type="number" min="1" max="99" value="1">
+                <button type="button" id="copies-plus" aria-label="More copies">+</button>
+              </div>
+            </label>
+            <label class="field"><span>Pages</span>
+              <input id="set-pages" type="text" placeholder="All · e.g. 1-3,5">
+            </label>
+          </div>
+          <div class="field"><span>Colour</span>
+            <div class="segmented" id="set-color">
+              <button data-v="color" class="active">Colour</button>
+              <button data-v="monochrome">Black &amp; white</button>
+              <button data-v="auto">Auto</button>
+            </div>
+          </div>
+          <div class="field"><span>Sides</span>
+            <div class="segmented" id="set-duplex">
+              <button data-v="one-sided" class="active">One side</button>
+              <button data-v="two-sided-long-edge">Both · long edge</button>
+              <button data-v="two-sided-short-edge">Both · short edge</button>
+            </div>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Paper size</span><select id="set-media"></select></label>
+            <label class="field"><span>Paper type</span>
+              <select id="set-mediatype">
+                <option value="">Printer default</option>
+                <option value="stationery">Plain</option>
+                <option value="photographic-glossy">Photo glossy</option>
+                <option value="photographic-matte">Photo matte</option>
+                <option value="envelope">Envelope</option>
+                <option value="cardstock">Card / thick</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Quality</span>
+              <select id="set-quality">
+                <option value="3">Draft · saves ink</option>
+                <option value="4" selected>Normal</option>
+                <option value="5">High · photos</option>
+              </select>
+            </label>
+            <label class="field"><span>Orientation</span>
+              <select id="set-orientation">
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Scale</span>
+              <select id="set-scaling">
+                <option value="fit">Fit to page</option>
+                <option value="fill">Fill page (crop)</option>
+                <option value="none">Actual size</option>
+                <option value="auto">Printer decides</option>
+              </select>
+            </label>
+            <label class="field"><span>Pages per sheet</span>
+              <select id="set-numberup">
+                <option value="1">1</option><option value="2">2</option>
+                <option value="4">4</option><option value="6">6</option>
+                <option value="9">9</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid2">
+            <label class="field"><span>Content</span>
+              <select id="set-content">
+                <option value="auto">Auto</option>
+                <option value="text">Text / documents</option>
+                <option value="photo">Photo</option>
+                <option value="text-and-graphic">Text + graphics</option>
+              </select>
+            </label>
+            <label class="field check-field"><span>Options</span>
+              <label class="check"><input type="checkbox" id="set-collate" checked> Collate copies</label>
+              <label class="check"><input type="checkbox" id="set-reverse"> Reverse order</label>
+            </label>
+          </div>
+          <p id="print-summary" class="summary" aria-live="polite"></p>
+          <p id="print-warning" class="warning hidden" role="alert"></p>
+          <button id="print-btn" class="btn primary big" disabled>Print</button>
+          <button id="save-preset-btn" class="btn ghost">Save these settings as a preset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRINTERS -->
+    <section id="screen-printers" class="screen">
+      <div class="row between wrap gap">
+        <p class="muted">Printers on this network and CUPS queues on this computer.</p>
+        <div class="row gap">
+          <button id="scan-btn" class="btn ghost">Scan network</button>
+          <button id="discover-btn" class="btn primary">Find printers</button>
+        </div>
+      </div>
+      <div id="printer-list" class="printer-list"></div>
+      <div class="card">
+        <h2>Add a printer by IP address</h2>
+        <p class="muted">For printers on another network that this computer can still reach, or when discovery is blocked. Find the IP on the printer's screen under LAN / Wi-Fi settings.</p>
+        <form id="manual-form" class="manual-form">
+          <input id="manual-host" placeholder="192.168.1.50" required aria-label="Printer IP address">
+          <input id="manual-name" placeholder="Name (optional)" aria-label="Printer name">
+          <label class="check"><input type="checkbox" id="manual-tls"> Secure (IPPS)</label>
+          <button class="btn primary" type="submit">Add printer</button>
+        </form>
+        <p id="manual-msg" class="muted" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- QUEUE -->
+    <section id="screen-queue" class="screen">
+      <div class="row between wrap gap">
+        <p class="muted">Jobs sent from PrintBridge on this computer.</p>
+        <button id="clear-jobs-btn" class="btn ghost">Clear history</button>
+      </div>
+      <div id="job-list" class="job-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen">
+      <div class="settings-grid">
+        <div class="card">
+          <h2>Access</h2>
+          <label class="check big-check"><input type="checkbox" id="cfg-lan">
+            <span><b>Print from phone / iPad on home Wi-Fi</b><br>
+            <small class="muted">Lets other devices on your Wi-Fi open PrintBridge. Restart PrintBridge after changing.</small></span>
+          </label>
+          <p id="lan-address" class="muted"></p>
+          <label class="field"><span>PIN for Wi-Fi devices (optional, recommended)</span>
+            <input id="cfg-pin" type="text" inputmode="numeric" placeholder="No PIN set">
+          </label>
+          <label class="check big-check"><input type="checkbox" id="cfg-autostart">
+            <span><b>Start automatically when I log in</b></span>
+          </label>
+        </div>
+        <div class="card">
+          <h2>Files &amp; privacy</h2>
+          <p class="muted">Files are sent straight from this computer to your printer. Nothing is uploaded, there are no accounts, ads, or tracking.</p>
+          <label class="check big-check"><input type="checkbox" id="cfg-retain">
+            <span><b>Keep uploaded files after printing</b><br>
+            <small class="muted">Off = uploads are deleted as soon as the job is sent.</small></span>
+          </label>
+          <div class="field"><span>Theme</span>
+            <div class="segmented" id="cfg-theme">
+              <button data-v="dark" class="active">Dark</button>
+              <button data-v="light">Light</button>
+            </div>
+          </div>
+          <button id="save-settings-btn" class="btn primary">Save settings</button>
+          <p id="settings-msg" class="muted" aria-live="polite"></p>
+        </div>
+        <div class="card">
+          <h2>About</h2>
+          <p id="about-text" class="muted"></p>
+          <p><a href="https://github.com/surya-alluri/printbridge" target="_blank" rel="noopener">GitHub project</a> ·
+             <a href="https://surya-alluri.github.io/printbridge/" target="_blank" rel="noopener">Website</a> ·
+             <a href="https://github.com/surya-alluri/printbridge/releases" target="_blank" rel="noopener">Updates</a></p>
+          <button id="rerun-wizard-btn" class="btn ghost">Run setup wizard again</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- SETUP WIZARD -->
+<div id="wizard" class="wizard hidden" role="dialog" aria-modal="true" aria-label="PrintBridge setup">
+  <div class="wizard-card">
+    <div class="logo"><span class="logo-mark" aria-hidden="true"></span><span class="logo-text">Print<b>Bridge</b></span></div>
+    <div id="wizard-steps" class="wizard-steps" aria-hidden="true"></div>
+    <div id="wizard-body"></div>
+    <div class="wizard-foot">
+      <button id="wizard-back" class="btn ghost">Back</button>
+      <button id="wizard-skip" class="btn ghost">Skip setup</button>
+      <button id="wizard-next" class="btn primary">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div id="pin-gate" class="wizard hidden" role="dialog" aria-modal="true" aria-label="Enter PIN">
+  <div class="wizard-card small">
+    <h2>Enter PIN</h2>
+    <p class="muted">This PrintBridge is protected with a PIN.</p>
+    <input id="pin-input" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+    <button id="pin-submit" class="btn primary big">Unlock</button>
+    <p id="pin-msg" class="warning hidden"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
