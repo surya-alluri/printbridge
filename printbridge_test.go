@@ -323,3 +323,24 @@ func writePNG(t *testing.T, path string, img image.Image) {
 		t.Fatal(err)
 	}
 }
+
+func TestCUPSArgsExactPages(t *testing.T) {
+	req := printRequest{
+		Printer:  Printer{CUPSName: "Canon-LBP6030w"},
+		Settings: PrintSettings{Copies: 1, Duplex: "one-sided", ColorMode: "monochrome", Media: "iso_a4_210x297mm", PageRange: "2", Quality: 4},
+		JobName:  "doc.pdf",
+	}
+	args := cupsArgs(req, true)
+	joined := strings.Join(args, " ")
+	if !strings.Contains(joined, "-o page-ranges=2") {
+		t.Errorf("page-ranges missing or merged: %v", args)
+	}
+	for i, a := range args {
+		if a == "-o" && strings.Contains(args[i+1], ",") {
+			t.Errorf("comma-joined CUPS option would be dropped: %s", args[i+1])
+		}
+	}
+	if canonicalPageRange("1-3, 5") != "1-3,5" || canonicalPageRange("2") != "2" {
+		t.Error("canonical page range wrong")
+	}
+}

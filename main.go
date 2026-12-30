@@ -29,7 +29,7 @@ import (
 //go:embed web
 var webFS embed.FS
 
-var version = "0.1.0"
+var version = "0.1.1"
 
 type server struct {
 	store *store
@@ -171,6 +171,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/printers/status", s.auth(s.handlePrinterStatus))
 	mux.HandleFunc("/api/scan", s.auth(s.handleScan))
 	mux.HandleFunc("/api/upload", s.auth(s.handleUpload))
+	mux.HandleFunc("/api/preview", s.auth(s.handlePreview))
 	mux.HandleFunc("/api/print", s.auth(s.handlePrint))
 	mux.HandleFunc("/api/testpage", s.auth(s.handleTestPage))
 	mux.HandleFunc("/api/jobs", s.auth(s.handleJobs))
@@ -348,7 +349,7 @@ func (s *server) handlePrinterStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	if p.Kind == "cups" {
 		writeJSON(w, map[string]any{"state": cupsPrinterStatus(p.CUPSName), "accepting": true,
-			"makeModel": p.Model, "ink": []InkLevel{}, "capabilities": Capabilities{}})
+			"makeModel": p.Model, "ink": []InkLevel{}, "capabilities": cupsCapabilities(p.CUPSName)})
 		return
 	}
 	status, err := p.target().getPrinterAttributes()

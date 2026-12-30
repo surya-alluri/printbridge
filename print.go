@@ -131,7 +131,12 @@ func executePrint(req printRequest) (string, int32, error) {
 
 	// --- PDF input ---
 	if pdfPath != "" {
-		if caps.supportsFormat("application/pdf") {
+		// Send the PDF untouched only when the printer can honour the
+		// exact page selection itself. If the user picked specific
+		// pages (or reverse order) and the printer cannot apply that,
+		// render only those pages locally — never print extra pages.
+		exactPages := s.PageRange == "" || caps.PageRanges
+		if caps.supportsFormat("application/pdf") && exactPages && !s.Reverse {
 			f, err := os.Open(pdfPath)
 			if err != nil {
 				return "", 0, err

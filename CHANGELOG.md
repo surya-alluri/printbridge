@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.1 — preview + exact pages
+
+- Page-by-page preview: every page as a thumbnail, tap to preview large
+- Tap pages to print only those pages; All / Odd only / Even only shortcuts
+  (odd+even = manual duplex on single-sided printers)
+- Fixed exact page selection: CUPS options are now sent separately, so
+  "print page 2" prints page 2 only — previously CUPS could drop the range
+- Duplex options now follow the printer: disabled with flip guidance on
+  single-sided printers (e.g. Canon LBP6030w), enabled on duplex models
+- IPP printers that cannot apply page ranges get only the selected pages
+  rendered locally — extra pages never print
+
 ## v0.1.0 — first release
 
 - Graphical setup wizard (no terminal): find printer, test page, phone/iPad access

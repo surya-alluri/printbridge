@@ -48,41 +48,7 @@ func printViaCUPS(req printRequest) (string, error) {
 		return "", err
 	}
 	defer cleanup()
-	s := req.Settings
-	args := []string{"-d", req.Printer.CUPSName, "-t", req.JobName}
-	if s.Copies > 1 {
-		args = append(args, "-n", strconv.Itoa(s.Copies))
-	}
-	opts := []string{}
-	if s.Duplex != "" {
-		opts = append(opts, "sides="+s.Duplex)
-	}
-	if s.ColorMode == "monochrome" {
-		opts = append(opts, "print-color-mode=monochrome")
-	} else if s.ColorMode == "color" {
-		opts = append(opts, "print-color-mode=color")
-	}
-	if s.Media != "" {
-		opts = append(opts, "media="+s.Media)
-	}
-	if s.PageRange != "" && pdfPath != "" {
-		opts = append(opts, "page-ranges="+s.PageRange)
-	}
-	if s.NumberUp > 1 {
-		opts = append(opts, "number-up="+strconv.Itoa(s.NumberUp))
-	}
-	if s.Orientation == "landscape" {
-		opts = append(opts, "orientation-requested=4")
-	}
-	switch s.Quality {
-	case 3:
-		opts = append(opts, "print-quality=3")
-	case 5:
-		opts = append(opts, "print-quality=5")
-	}
-	if len(opts) > 0 {
-		args = append(args, "-o", strings.Join(opts, ","))
-	}
+	args := cupsArgs(req, pdfPath != "")
 	if pdfPath != "" {
 		args = append(args, pdfPath)
 	} else {
@@ -131,4 +97,133 @@ func cancelCUPSJobs(name string) error {
 		return fmt.Errorf("%s", strings.TrimSpace(string(out)))
 	}
 	return nil
+}
+
+// cupsArgs builds the lp command arguments. Every option gets its own
+// -o flag: comma-joining them into one -o makes CUPS drop values
+// (page-ranges included), which printed whole documents instead of
+// the selected pages.
+func cupsArgs(req printRequest, isPDF bool) []string {
+	s := req.Settings
+	args := []string{"-d", req.Printer.CUPSName, "-t", req.JobName}
+	if s.Copies > 1 {
+		args = append(args, "-n", strconv.Itoa(s.Copies))
+	}
+	addOpt := func(opt string) { args = append(args, "-o", opt) }
+	if s.Duplex != "" {
+		addOpt("sides=" + s.Duplex)
+	}
+	if s.ColorMode == "monochrome" {
+		addOpt("print-color-mode=monochrome")
+	} else if s.ColorMode == "color" {
+		addOpt("print-color-mode=color")
+	}
+	if s.Media != "" {
+		addOpt("media=" + s.Media)
+	}
+	if s.PageRange != "" && isPDF {
+		// Canonicalise ("2" stays "2", "1-3, 5" -> "1-3,5") so exactly
+		// the requested pages print.
+		if canon := canonicalPageRange(s.PageRange); canon != "" {
+			addOpt("page-ranges=" + canon)
+		}
+	}
+	if s.NumberUp > 1 {
+		addOpt("number-up=" + strconv.Itoa(s.NumberUp))
+	}
+	if s.Orientation == "landscape" {
+		addOpt("orientation-requested=4")
+	}
+	if s.Reverse {
+		addOpt("outputorder=reverse")
+	}
+	switch s.Quality {
+	case 3:
+		addOpt("print-quality=3")
+	case 5:
+		addOpt("print-quality=5")
+	}
+	return args
+}
+
+// canonicalPageRange normalises a page range string, or "" if invalid.
+func canonicalPageRange(r string) string {
+	pages := parsePageRange(r, 0)
+	if len(pages) == 0 {
+		return ""
+	}
+	var parts []string
+	start, prev := pages[0], pages[0]
+	flush := func() {
+		if start == prev {
+			parts = append(parts, strconv.Itoa(start))
+		} else {
+			parts = append(parts, strconv.Itoa(start)+"-"+strconv.Itoa(prev))
+		}
+	}
+	for _, p := range pages[1:] {
+		if p == prev+1 {
+			prev = p
+		} else {
+			flush()
+			start, prev = p, p
+		}
+	}
+	flush()
+	return strings.Join(parts, ",")
+}
+
+// cupsCapabilities reads what a CUPS queue actually supports (duplex,
+// colour, paper) from lpoptions, so the UI never offers settings the
+// printer cannot do — e.g. duplex on a single-sided Canon LBP6030w.
+func cupsCapabilities(name string) Capabilities {
+	caps := Capabilities{PageRanges: true}
+	lpoptions := lookPathAny("lpoptions")
+	if lpoptions == "" {
+		return caps
+	}
+	out, err := exec.Command(lpoptions, "-p", name, "-l").Output()
+	if err != nil {
+		return caps
+	}
+	for _, line := range strings.Split(string(out), "\n") {
+		// Format: "Duplex/Double-Sided Printing: *None DuplexNoTumble DuplexTumble"
+		key, rest, ok := strings.Cut(line, ":")
+		if !ok {
+			continue
+		}
+		option := strings.Split(key, "/")[0]
+		var values []string
+		for _, v := range strings.Fields(rest) {
+			values = append(values, strings.TrimPrefix(v, "*"))
+		}
+		switch option {
+		case "Duplex":
+			caps.Sides = []string{"one-sided"}
+			for _, v := range values {
+				switch v {
+				case "DuplexNoTumble":
+					caps.Sides = append(caps.Sides, "two-sided-long-edge")
+				case "DuplexTumble":
+					caps.Sides = append(caps.Sides, "two-sided-short-edge")
+				}
+			}
+		case "sides":
+			caps.Sides = values
+		case "ColorModel", "print-color-mode":
+			caps.ColorModes = []string{"color", "monochrome"}
+			for _, v := range values {
+				if strings.EqualFold(v, "Gray") || strings.EqualFold(v, "monochrome") {
+					caps.ColorModes = []string{"monochrome"}
+				}
+			}
+		case "PageSize", "media":
+			caps.Media = values
+		}
+	}
+	if len(caps.Sides) == 0 {
+		// No duplex option in the PPD at all: single-sided printer.
+		caps.Sides = []string{"one-sided"}
+	}
+	return caps
 }
