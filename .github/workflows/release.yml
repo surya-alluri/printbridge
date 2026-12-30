@@ -1,0 +1,103 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build binaries and packages
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          mkdir -p dist
+          # nFPM for .deb packaging
+          go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+          export PATH="$HOME/go/bin:$PATH"
+          for ARCH in amd64 arm64; do
+            echo "=== $ARCH ==="
+            CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath \
+              -ldflags="-s -w -X main.version=$VERSION" -o printbridge .
+            ARCH=$ARCH VERSION=$VERSION nfpm package --packager deb \
+              --config packaging/nfpm.yaml \
+              --target "dist/printbridge_${VERSION}_${ARCH}.deb"
+            mkdir -p "dist/tar-$ARCH"
+            cp printbridge packaging/printbridge.desktop assets/printbridge.svg README.md "dist/tar-$ARCH/"
+            tar -czf "dist/printbridge_${VERSION}_linux_${ARCH}.tar.gz" -C "dist/tar-$ARCH" .
+            rm -rf "dist/tar-$ARCH"
+          done
+          rm -f printbridge
+
+      - name: Build AppImage (x86_64)
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
+            -ldflags="-s -w -X main.version=$VERSION" -o printbridge .
+          mkdir -p AppDir/usr/bin
+          cp printbridge AppDir/usr/bin/
+          cp packaging/printbridge.desktop AppDir/printbridge.desktop
+          cp assets/printbridge.svg AppDir/printbridge.svg
+          ln -sf usr/bin/printbridge AppDir/AppRun
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir \
+            "dist/PrintBridge-${VERSION}-x86_64.AppImage" || \
+            echo "AppImage build failed; .deb and tarballs still publish"
+          rm -f printbridge appimagetool
+          rm -rf AppDir
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          ls -lh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "PrintBridge $TAG" \
+              --notes-file CHANGELOG.md
+          fi
