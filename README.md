@@ -2,6 +2,7 @@
 
 **Print PDFs and photos to your Wi-Fi printer from Linux. No ads. No cloud. Files never leave your network.**
 
+[![Go](https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![CI](https://github.com/surya-alluri/printbridge/actions/workflows/ci.yml/badge.svg)](https://github.com/surya-alluri/printbridge/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/surya-alluri/printbridge?color=ff6a00)](https://github.com/surya-alluri/printbridge/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-orange)](LICENSE-MIT)
@@ -9,7 +10,7 @@
 [![Website](https://img.shields.io/badge/website-printbridge-orange)](https://surya-alluri.github.io/printbridge/)
 
 Your Canon printer's own app is buggy. The third-party printing app shows ads.
-PrintBridge is the third option: a tiny Linux app with a **graphical setup wizard**
+PrintBridge is the third option: a tiny Linux app written in **Go** with a **graphical setup wizard**
 (no terminal, ever) that discovers your printer, previews your file, and sends the
 job straight to the printer — from the laptop, or from another device's browser.
 
