@@ -55,6 +55,18 @@
               </div>
             </div>
           </div>
+          <div id="pages-card" class="card hidden">
+            <div class="row between wrap gap">
+              <h2 style="margin:0">Pages</h2>
+              <div class="row gap">
+                <button id="pages-all-btn" class="btn ghost small">All pages</button>
+                <button id="pages-odd-btn" class="btn ghost small">Odd only</button>
+                <button id="pages-even-btn" class="btn ghost small">Even only</button>
+              </div>
+            </div>
+            <p class="muted" style="margin:8px 0">Tap a page to preview it. Tick pages to print <b>only</b> those pages — nothing else prints.</p>
+            <div id="thumbs" class="thumbs" aria-label="Page previews"></div>
+          </div>
           <div id="presets-row" class="presets-row" aria-label="Presets"></div>
         </div>
 
@@ -88,6 +100,7 @@
               <button data-v="two-sided-long-edge">Both · long edge</button>
               <button data-v="two-sided-short-edge">Both · short edge</button>
             </div>
+            <p id="duplex-hint" class="muted hidden" style="margin:8px 0 0"></p>
           </div>
           <div class="grid2">
             <label class="field"><span>Paper size</span><select id="set-media"></select></label>

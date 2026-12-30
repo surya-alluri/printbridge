@@ -6,6 +6,7 @@ const state = {
   status: null, printers: [], defaultPrinter: "",
   uploadToken: null, files: [], rotate: 0,
   settings: null, printerStatus: {}, wizardStep: 0, wizardPrinter: "",
+  selectedPages: new Set(), previewPage: 1,
 };
 
 const MEDIA_LABELS = {
@@ -22,6 +23,7 @@ const DEFAULT_MEDIA = Object.keys(MEDIA_LABELS);
 async function api(path, opts={}) {
   const headers = {...(opts.headers||{})};
   const pin = localStorage.getItem("pb_pin");
+  if (pin) document.cookie = "pb_pin=" + encodeURIComponent(pin) + "; path=/; SameSite=Strict";
   if (pin) headers["X-PrintBridge-PIN"] = pin;
   const res = await fetch(path, {...opts, headers});
   const data = await res.json().catch(() => ({}));
@@ -133,7 +135,8 @@ function fillMediaOptions(list) {
 
 function updateSummary() {
   const s = readSettings();
-  const pages = state.files.reduce((n,f) => n + (f.pages || 1), 0);
+  const totalPages = state.files.reduce((n,f) => n + (f.pages || 1), 0);
+  const pages = state.selectedPages.size ? state.selectedPages.size : totalPages;
   const sheets = state.files.length
     ? Math.ceil(pages / Math.max(1,s.numberUp)) * s.copies : 0;
   const bits = [];
@@ -173,10 +176,75 @@ async function uploadFiles(files) {
     state.uploadToken = data.token;
     state.files = data.files;
     state.rotate = 0;
+    state.selectedPages = new Set();
+    state.previewPage = 1;
+    $("#set-pages").value = "";
     showFileCard(files[0]);
     updateSummary();
     toast("Ready to print");
   } catch (err) { toast(err.message); }
+}
+function previewURL(page, thumb) {
+  return `/api/preview?token=${encodeURIComponent(state.uploadToken)}&page=${page}${thumb ? "&thumb=1" : ""}`;
+}
+function totalPages() {
+  return state.files.reduce((n,f) => n + (f.pages || 1), 0);
+}
+function canonicalRange(pages) {
+  const sorted = [...pages].sort((a,b) => a-b);
+  const parts = [];
+  let start = sorted[0], prev = sorted[0];
+  const flush = () => parts.push(start === prev ? String(start) : start + "-" + prev);
+  for (const p of sorted.slice(1)) {
+    if (p === prev + 1) prev = p;
+    else { flush(); start = prev = p; }
+  }
+  if (sorted.length) flush();
+  return parts.join(",");
+}
+function syncSelectionToInput() {
+  $("#set-pages").value = state.selectedPages.size ? canonicalRange(state.selectedPages) : "";
+  $$("#thumbs .thumb").forEach(t => {
+    const p = +t.dataset.page;
+    t.classList.toggle("selected", state.selectedPages.has(p));
+    t.classList.toggle("previewing", p === state.previewPage);
+  });
+  updateSummary();
+}
+function renderThumbs() {
+  const total = totalPages();
+  const card = $("#pages-card");
+  if (!state.uploadToken || total < 2) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const box = $("#thumbs");
+  box.innerHTML = "";
+  for (let p = 1; p <= total; p++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "thumb";
+    btn.dataset.page = p;
+    btn.setAttribute("aria-label", "Page " + p);
+    btn.innerHTML = `<span class="tick">✓</span><img loading="lazy" alt="Page ${p} preview" src="${previewURL(p, true)}"><span class="pno">Page ${p}</span>`;
+    btn.addEventListener("click", () => {
+      state.previewPage = p;
+      if (state.selectedPages.has(p)) state.selectedPages.delete(p);
+      else state.selectedPages.add(p);
+      showLargePreview();
+      syncSelectionToInput();
+    });
+    box.appendChild(btn);
+  }
+  syncSelectionToInput();
+}
+function showLargePreview() {
+  const box = $("#preview-box");
+  box.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = previewURL(state.previewPage, false);
+  img.alt = "Preview of page " + state.previewPage;
+  img.style.transform = `rotate(${state.rotate}deg)`;
+  img.onerror = () => { box.innerHTML = `<div id="preview-empty">Preview unavailable — install poppler-utils on the Linux computer</div>`; };
+  box.appendChild(img);
 }
 function showFileCard(localFile) {
   $("#file-card").classList.remove("hidden");
@@ -186,33 +254,46 @@ function showFileCard(localFile) {
   $("#file-info").textContent = [
     f.kind.toUpperCase(), f.pages ? f.pages+" pages" : "", fmtSize(f.size),
     state.rotate ? "rotated "+state.rotate+"°" : "",
+    totalPages() > 1 ? "previewing page "+state.previewPage : "",
   ].filter(Boolean).join(" · ");
-  const box = $("#preview-box");
-  box.innerHTML = "";
-  if (localFile && f.kind === "image") {
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(localFile);
-    img.alt = "Photo preview";
-    img.style.transform = `rotate(${state.rotate}deg)`;
-    box.appendChild(img);
-  } else if (localFile && f.kind === "pdf") {
-    const frame = document.createElement("iframe");
-    frame.src = URL.createObjectURL(localFile);
-    frame.title = "PDF preview";
-    box.appendChild(frame);
-  } else {
-    box.innerHTML = `<div id="preview-empty">${esc(f.kind.toUpperCase())} file ready</div>`;
-  }
+  showLargePreview();
+  renderThumbs();
 }
+$("#pages-all-btn").addEventListener("click", () => {
+  state.selectedPages.clear(); syncSelectionToInput();
+});
+$("#pages-odd-btn").addEventListener("click", () => {
+  state.selectedPages = new Set();
+  for (let p = 1; p <= totalPages(); p += 2) state.selectedPages.add(p);
+  syncSelectionToInput();
+  toast("Odd pages selected — for manual duplex, print these, flip the stack, then Even only");
+});
+$("#pages-even-btn").addEventListener("click", () => {
+  state.selectedPages = new Set();
+  for (let p = 2; p <= totalPages(); p += 2) state.selectedPages.add(p);
+  $("#set-reverse").checked = true;
+  syncSelectionToInput();
+  toast("Even pages selected in reverse — flip the odd stack back into the tray first");
+});
+$("#set-pages").addEventListener("change", e => {
+  const val = e.target.value.trim();
+  state.selectedPages = new Set();
+  if (val) {
+    val.split(",").forEach(part => {
+      const m = part.trim().match(/^(\d+)(?:-(\d+))?$/);
+      if (!m) return;
+      const a = +m[1], b = m[2] ? +m[2] : a;
+      for (let p = Math.min(a,b); p <= Math.max(a,b); p++) state.selectedPages.add(p);
+    });
+  }
+  syncSelectionToInput();
+});
 $("#rotate-btn").addEventListener("click", () => {
   state.rotate = (state.rotate + 90) % 360;
-  const img = $("#preview-box img");
-  if (img) img.style.transform = `rotate(${state.rotate}deg)`;
   showFileCard(null);
-  if (img) $("#preview-box").appendChild(img);
 });
 $("#clear-file-btn").addEventListener("click", () => {
-  state.uploadToken = null; state.files = []; state.rotate = 0;
+  state.uploadToken = null; state.files = []; state.rotate = 0; state.selectedPages = new Set(); $("#pages-card").classList.add("hidden");
   $("#file-card").classList.add("hidden");
   fileInput.value = "";
   updateSummary();
@@ -313,6 +394,7 @@ async function loadPrinterStatus(id) {
     const st = await api("/api/printers/status?id=" + encodeURIComponent(id));
     state.printerStatus[id] = st;
     if (st.capabilities?.media?.length) fillMediaOptions(st.capabilities.media);
+    applyDuplexCapability(st.capabilities);
     const warn = $("#print-warning");
     const reasons = (st.reasons || []).filter(r => r && r !== "none");
     if (st.state === "stopped" || reasons.length) {
@@ -666,4 +748,26 @@ init();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+
+/* ---------- duplex capability ---------- */
+function applyDuplexCapability(caps) {
+  const hint = $("#duplex-hint");
+  const sides = caps?.sides || [];
+  const known = sides.length > 0;
+  const duplexOK = sides.some(v => v.startsWith("two-sided"));
+  $$("#set-duplex button").forEach(b => {
+    b.disabled = known && !sides.includes(b.dataset.v);
+  });
+  if (known && !duplexOK) {
+    segmented("#set-duplex", "one-sided");
+    hint.textContent = "This printer is single-sided. For double-sided: print Odd only, flip the stack back into the tray, then print Even only.";
+    hint.classList.remove("hidden");
+  } else if (known && duplexOK) {
+    hint.textContent = "This printer supports automatic double-sided printing.";
+    hint.classList.remove("hidden");
+  } else {
+    hint.classList.add("hidden");
+  }
+  updateSummary();
 }
