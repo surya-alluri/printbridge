@@ -153,8 +153,7 @@ separate network from the Linux computer, pick one:
 - **Theme** — Dark / Light.
 - **Start automatically when I log in** — PrintBridge is ready whenever
   the computer is on (systemd user service).
-- **Keep uploaded files after printing** — off by default; uploads are
-  deleted as soon as the job is sent.
+- **Files are never stored** — there is no keep/retention option. Temporary copies are deleted immediately after printing.
 - **Check my setup** — one tap runs plain-English health checks: printers
   known, default printer reachable, CUPS, PDF renderer, LibreOffice,
   device access, autostart. Start here when anything misbehaves.
@@ -162,7 +161,7 @@ separate network from the Linux computer, pick one:
 ## 6. Queue
 
 The Queue tab lists jobs sent from PrintBridge with live status, and lets
-you cancel a job or clear history. Printer cards show state and ink/toner
+you cancel a job or clear the live queue. Printer cards show state and ink/toner
 levels when the printer reports them.
 
 ## 7. Privacy & security
@@ -175,7 +174,7 @@ levels when the printer reports them.
 - Config lives in `~/.config/printbridge/config.json` (mode 600).
 - IPPS printers use self-signed certificates; PrintBridge accepts them on
   your LAN only (this is how AirPrint printers ship).
-- Uploaded files are deleted after printing unless retention is on.
+- Temporary file copies are always deleted after printing; no print history is kept on disk.
 
 ## 8. Troubleshooting
 

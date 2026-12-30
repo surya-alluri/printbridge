@@ -39,12 +39,12 @@ job straight to the printer — from the laptop, or from another device's browse
   instead of silently finding nothing; virtual PDF queues hidden by default
 - **Smart format handling** — PDF-capable printers receive the PDF untouched;
   Canon inkjets that only accept raster (URF/PWG) get pages rendered locally
-- **Queue, history, cancel** — live job status from the printer, ink levels when
+- **Live queue, cancel** — live job status from the printer, ink levels when
   the printer reports them, plain-English errors with fix hints
 - **Presets** — "Exam notes · B/W duplex", "Photo · glossy 4×6", plus your own
 - **Print from other devices** — optional home-Wi-Fi access protected by a PIN;
   add to home screen, no app install
-- **Private by design** — no account, no ads, no telemetry, uploads auto-delete
+- **Private by design** — no account, no ads, no telemetry, files never stored, temporary copies auto-delete
 - **Bold text on paper** — one tick thickens printed text for easier reading
 - **Easy to read, easy to check** — text-size options,
   paste/drag-anywhere/Ctrl+P printing, last settings remembered, and a
@@ -133,7 +133,7 @@ Wi-Fi printer (Canon, HP, Epson, Brother — any IPP/AirPrint model)
   in the wizard/Settings, with an optional PIN
 - IPPS printers use self-signed certificates; PrintBridge accepts them on your
   LAN only (this is how AirPrint printers ship)
-- Uploaded files are deleted after the job is sent, unless you turn retention on
+- Files are never stored: temporary copies are deleted immediately after printing, and no print history is kept on disk. There is no retention option
 
 ## Roadmap
 

@@ -4,7 +4,7 @@ PrintBridge is designed to stay inside your home network:
 
 - It listens on localhost by default.
 - Access from other devices is opt-in and can require a PIN.
-- Files are never uploaded to a server, and there is no telemetry.
+- Files are never uploaded to a server or stored by PrintBridge: temporary copies are deleted immediately after printing, no print history is kept on disk, and there is no telemetry.
 
 ## Reporting a vulnerability
 

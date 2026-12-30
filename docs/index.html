@@ -288,7 +288,7 @@ noscript .ns{display:block;background:var(--orgbg);border-bottom:1.5px solid var
 <li><span class="n">1</span><div><b>Drop the file</b><small>PDF, photo or document — from any device browser</small></div></li>
 <li><span class="n">2</span><div><b>Tick exact pages</b><small>Thumbnails for every page, All / Odd / Even shortcuts</small></div></li>
 <li><span class="n">3</span><div><b>Sent straight to the printer</b><small>Local network only — no cloud, no ads, no account</small></div></li>
-<li><span class="n">4</span><div><b>Printed, file deleted</b><small>Uploads auto-delete after the job is sent</small></div></li>
+<li><span class="n">4</span><div><b>Printed, file deleted</b><small>Temporary copy deleted immediately; nothing stored</small></div></li>
 </ol></div>
 <div class="log" id="log" aria-live="polite"><p class="show"><span class="t">[printbridge]</span> listening locally · printer found · ~12 MB RAM</p></div>
 <div class="demo-f"><button class="btn sm pri" id="simBtn" type="button">Simulate a print</button><button class="btn sm" id="resetBtn" type="button">Reset</button><span class="stat" id="demoStat">idle · no cloud</span></div>
@@ -323,7 +323,7 @@ noscript .ns{display:block;background:var(--orgbg);border-bottom:1.5px solid var
 <article><span class="no mono">03</span><div><h3>Documents &amp; photos</h3><p>PDF, JPG, PNG, GIF, WEBP, BMP, TIFF and TXT; Office files when LibreOffice is installed; multiple photos grouped onto sheets.</p></div></article>
 <article><span class="no mono">04</span><div><h3>Full print settings</h3><p>Copies, collate, ranges, colour or black-and-white, duplex, paper size and type, quality, scaling, pages-per-sheet, reverse order, rotation.</p></div></article>
 <article><span class="no mono">05</span><div><h3>Printer discovery</h3><p>mDNS, CUPS queues, network scan and add-by-IP. Virtual PDF queues stay hidden; driver-only printers get guidance instead of nothing.</p></div></article>
-<article><span class="no mono">06</span><div><h3>Queue, history, cancel</h3><p>Live job status from the printer, ink levels when reported, and plain-English errors with fix hints.</p></div></article>
+<article><span class="no mono">06</span><div><h3>Live queue, cancel</h3><p>Live job status from the printer, ink levels when reported, and plain-English errors with fix hints.</p></div></article>
 <article><span class="no mono">07</span><div><h3>Presets &amp; memory</h3><p>“Exam notes · B/W duplex”, “Photo · glossy 4×6”, plus your own. Last settings remembered, text-size options, paste or drag anywhere.</p></div></article>
 <article><span class="no mono">08</span><div><h3>Check my setup</h3><p>One-tap diagnostics in plain English: printer reachable, route chosen, helpers present — and what to fix if not.</p></div></article>
 </div>
@@ -389,7 +389,7 @@ noscript .ns{display:block;background:var(--orgbg);border-bottom:1.5px solid var
 <section id="faq"><div class="wrap">
 <div class="sec-h rv"><p class="kick">FAQ</p><h2>Questions, answered straight.</h2></div>
 <div class="faq rv">
-<details><summary>Does PrintBridge upload my files anywhere?</summary><p>No. Files stay on your network, there is no account, no ads and no telemetry, and uploads auto-delete after printing unless you turn retention on.</p></details>
+<details><summary>Does PrintBridge upload my files anywhere?</summary><p>No. Files stay on your network, there is no account, no ads and no telemetry, and files are never stored — temporary copies delete immediately after printing and no history is kept on disk.</p></details>
 <details><summary>Can I print only some pages?</summary><p>Yes — that is the point. Preview every page, tick the exact pages, or use All / Odd / Even. A live estimate shows how many sheets you will use.</p></details>
 <details><summary>What is bold text on paper?</summary><p>One tick thickens the printed text itself, so notes and documents are easier to read on paper. It changes the printout, not just the screen.</p></details>
 <details><summary>How do other devices print?</summary><p>Turn on home-Wi-Fi access in the wizard or Settings, set a PIN, and open PrintBridge in any device browser. Add it to the home screen; no app install.</p></details>
