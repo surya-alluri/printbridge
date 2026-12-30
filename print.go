@@ -136,7 +136,7 @@ func executePrint(req printRequest) (string, int32, error) {
 		// pages (or reverse order) and the printer cannot apply that,
 		// render only those pages locally — never print extra pages.
 		exactPages := s.PageRange == "" || caps.PageRanges
-		if caps.supportsFormat("application/pdf") && exactPages && !s.Reverse {
+		if caps.supportsFormat("application/pdf") && exactPages && !s.Reverse && !s.BoldText {
 			f, err := os.Open(pdfPath)
 			if err != nil {
 				return "", 0, err
@@ -183,7 +183,7 @@ func executePrint(req printRequest) (string, int32, error) {
 			pages = append(pages, composePage(img, s.Media, dpi, landscape, "fill", mono, 0))
 		}
 		pages = applyNumberUp(pages, s)
-		return sendRaster(target, req2, caps, format, pages)
+		return sendRaster(target, req2, caps, format, boldenPages(pages, s.BoldText))
 	}
 
 	// --- Image input ---
@@ -191,7 +191,7 @@ func executePrint(req printRequest) (string, int32, error) {
 		return "", 0, fmt.Errorf("nothing to print")
 	}
 	// Single JPEG + printer accepts JPEG + no layout changes: send as-is.
-	if len(images) == 1 && caps.supportsFormat("image/jpeg") && s.NumberUp <= 1 && s.Rotate == 0 {
+	if len(images) == 1 && caps.supportsFormat("image/jpeg") && s.NumberUp <= 1 && s.Rotate == 0 && !s.BoldText {
 		if strings.HasSuffix(strings.ToLower(req.Files[0].Name), ".jpg") ||
 			strings.HasSuffix(strings.ToLower(req.Files[0].Name), ".jpeg") {
 			f, err := os.Open(req.Files[0].Path)
@@ -208,6 +208,9 @@ func executePrint(req printRequest) (string, int32, error) {
 		if caps.supportsFormat("image/jpeg") {
 			// Compose page, encode JPEG.
 			page := composeImages(images, s, dpi, landscape, mono)
+			if s.BoldText {
+				page.Img = boldenImage(page.Img)
+			}
 			var buf bytes.Buffer
 			if err := jpeg.Encode(&buf, page.Img, &jpeg.Options{Quality: 92}); err != nil {
 				return "", 0, err
@@ -244,7 +247,7 @@ func executePrint(req printRequest) (string, int32, error) {
 	if s.Reverse {
 		reversePages(pages)
 	}
-	return sendRaster(target, req, caps, format, pages)
+	return sendRaster(target, req, caps, format, boldenPages(pages, s.BoldText))
 }
 
 func composeImages(images []image.Image, s PrintSettings, dpi int, landscape, mono bool) *pageImage {

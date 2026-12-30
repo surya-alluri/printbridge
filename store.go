@@ -86,6 +86,7 @@ type PrintSettings struct {
 	Reverse         bool   `json:"reverse"`
 	Rotate          int    `json:"rotate"`
 	ContentOptimize string `json:"contentOptimize"` // auto, photo, text, text-and-graphic
+	BoldText        bool   `json:"boldText"`        // thicken text on the printed paper
 }
 
 func defaultSettings() PrintSettings {

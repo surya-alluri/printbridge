@@ -383,3 +383,35 @@ func TestVirtualQueueDetection(t *testing.T) {
 		}
 	}
 }
+
+func TestBoldenImageThickensText(t *testing.T) {
+	// White page with a 1px vertical black stroke.
+	img := image.NewRGBA(image.Rect(0, 0, 21, 21))
+	for i := range img.Pix {
+		img.Pix[i] = 0xFF
+	}
+	for y := 0; y < 21; y++ {
+		o := img.PixOffset(10, y)
+		img.Pix[o], img.Pix[o+1], img.Pix[o+2] = 0, 0, 0
+	}
+	dark := func(im *image.RGBA) int {
+		n := 0
+		for x := 0; x < 21; x++ {
+			if im.Pix[im.PixOffset(x, 10)] < 128 {
+				n++
+			}
+		}
+		return n
+	}
+	if dark(img) != 1 {
+		t.Fatalf("setup: stroke width %d, want 1", dark(img))
+	}
+	out := boldenImage(img)
+	if dark(out) != 3 {
+		t.Errorf("bold stroke width %d, want 3", dark(out))
+	}
+	// Far from the stroke, white stays white.
+	if out.Pix[out.PixOffset(0, 0)] != 0xFF {
+		t.Errorf("white background changed")
+	}
+}

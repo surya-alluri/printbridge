@@ -328,3 +328,54 @@ func encodePWG(w io.Writer, pages []*pageImage, duplex string, quality int, medi
 	}
 	return bw.Flush()
 }
+
+// boldenImage thickens dark strokes (text) by dilating dark pixels into
+// their neighbours: each output pixel takes the darkest value in its
+// 3x3 neighbourhood, per channel. White stays white, colours keep their
+// hue, and printed text comes out visibly bolder and easier to read.
+func boldenImage(src *image.RGBA) *image.RGBA {
+	b := src.Bounds()
+	w, h := b.Dx(), b.Dy()
+	out := image.NewRGBA(b)
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			r, g, bl := uint8(0xFF), uint8(0xFF), uint8(0xFF)
+			for dy := -1; dy <= 1; dy++ {
+				yy := y + dy
+				if yy < 0 || yy >= h {
+					continue
+				}
+				for dx := -1; dx <= 1; dx++ {
+					xx := x + dx
+					if xx < 0 || xx >= w {
+						continue
+					}
+					i := src.PixOffset(b.Min.X+xx, b.Min.Y+yy)
+					if src.Pix[i] < r {
+						r = src.Pix[i]
+					}
+					if src.Pix[i+1] < g {
+						g = src.Pix[i+1]
+					}
+					if src.Pix[i+2] < bl {
+						bl = src.Pix[i+2]
+					}
+				}
+			}
+			o := out.PixOffset(b.Min.X+x, b.Min.Y+y)
+			out.Pix[o], out.Pix[o+1], out.Pix[o+2], out.Pix[o+3] = r, g, bl, 0xFF
+		}
+	}
+	return out
+}
+
+// boldenPages applies boldenImage to composed pages when requested.
+func boldenPages(pages []*pageImage, bold bool) []*pageImage {
+	if !bold {
+		return pages
+	}
+	for _, p := range pages {
+		p.Img = boldenImage(p.Img)
+	}
+	return pages
+}

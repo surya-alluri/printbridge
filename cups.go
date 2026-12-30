@@ -5,7 +5,11 @@ package main
 
 import (
 	"fmt"
+	"image"
+	"image/jpeg"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -61,6 +65,9 @@ func printViaCUPS(req printRequest) (string, error) {
 		return "", err
 	}
 	defer cleanup()
+	if req.Settings.BoldText {
+		return printBoldViaCUPS(lp, req, pdfPath, images)
+	}
 	args := cupsArgs(req, pdfPath != "")
 	if pdfPath != "" {
 		args = append(args, pdfPath)
@@ -239,4 +246,74 @@ func cupsCapabilities(name string) Capabilities {
 		caps.Sides = []string{"one-sided"}
 	}
 	return caps
+}
+
+// printBoldViaCUPS renders pages locally, thickens the text, and sends
+// the result through the CUPS queue as images. Page selection is applied
+// during rendering, so exactly the chosen pages print — bolder.
+func printBoldViaCUPS(lp string, req printRequest, pdfPath string, images []image.Image) (string, error) {
+	s := req.Settings
+	dpi := dpiForQuality(s.Quality)
+	mono := s.ColorMode == "monochrome"
+	landscape := s.Orientation == "landscape"
+	dir, err := os.MkdirTemp("", "printbridge-bold-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(dir)
+
+	var pages []*pageImage
+	if pdfPath != "" {
+		rendered, err := renderPDFPages(pdfPath, dir, dpi, s.PageRange)
+		if err != nil {
+			return "", fmt.Errorf("bold text needs a PDF renderer (install poppler-utils): %w", err)
+		}
+		if s.Reverse {
+			reverseStrings(rendered)
+		}
+		for _, rp := range rendered {
+			img, err := decodeImageFile(rp)
+			if err != nil {
+				return "", err
+			}
+			pages = append(pages, composePage(img, s.Media, dpi, landscape, "fill", mono, 0))
+		}
+	} else {
+		for _, img := range images {
+			pages = append(pages, composePage(img, s.Media, dpi, landscape, s.Scaling, mono, s.Rotate))
+		}
+		if s.Reverse {
+			reversePages(pages)
+		}
+	}
+	if len(pages) == 0 {
+		return "", fmt.Errorf("nothing to print")
+	}
+	boldenPages(pages, true)
+
+	// Page range and reverse are already applied; do not send them again.
+	req2 := req
+	s2 := s
+	s2.PageRange = ""
+	s2.Reverse = false
+	req2.Settings = s2
+	args := cupsArgs(req2, false)
+	for i, p := range pages {
+		path := filepath.Join(dir, fmt.Sprintf("bold-%03d.jpg", i+1))
+		f, err := os.Create(path)
+		if err != nil {
+			return "", err
+		}
+		err = jpeg.Encode(f, p.Img, &jpeg.Options{Quality: 92})
+		f.Close()
+		if err != nil {
+			return "", err
+		}
+		args = append(args, path)
+	}
+	out, err := exec.Command(lp, args...).CombinedOutput()
+	if err != nil {
+		return "", fmt.Errorf("CUPS rejected the job: %s", strings.TrimSpace(string(out)))
+	}
+	return "Sent through CUPS queue " + req.Printer.CUPSName + " with bold text", nil
 }
