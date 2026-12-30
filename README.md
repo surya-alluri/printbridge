@@ -38,7 +38,8 @@ job straight to the printer — from the laptop, or from another device's browse
 - **Print from other devices** — optional home-Wi-Fi access protected by a PIN;
   add to home screen, no app install
 - **Private by design** — no account, no ads, no telemetry, uploads auto-delete
-- **Easy to read, easy to check** — Bold text and text-size options,
+- **Bold text on paper** — one tick thickens printed text for easier reading
+- **Easy to read, easy to check** — text-size options,
   paste/drag-anywhere/Ctrl+P printing, last settings remembered, and a
   one-tap **Check my setup** diagnostics panel in plain English
 

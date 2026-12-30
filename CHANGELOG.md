@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.2 — bold text on paper, devices wording
+
+- **Bold text on paper**: tick it in print settings and the printed text
+  itself comes out thicker and easier to read (PDFs, documents, photos;
+  IPP and CUPS printers; exact pages still honoured). This replaces the
+  earlier interface bold toggle, which was removed
+- Wording: "devices" everywhere instead of naming specific device types
+- Work is now shipped as multiple small, logical commits
+
+
 ## v0.2.1 — professional website + UI polish
 
 - Website redesigned: animated backdrop, live exact-pages demo,
@@ -14,7 +24,7 @@
   with step-by-step driver guidance instead of "no printers found"
 - Virtual printers (Boomaga/PDF) hidden by default, toggle to show
 - Settings → Check my setup: one-tap plain-English diagnostics
-- Text size option (Normal/Large/Larger) beside Bold text
+- Text size option (Normal/Large/Larger)
 - Paste an image, drag a file anywhere, Ctrl+P to print
 - Last-used print settings are remembered
 - Full documentation: DOCUMENTATION.md complete guide, README and
@@ -31,10 +41,10 @@
   I log in" actually enables — previously systemd could not see the
   service file on some systems
 
-## v0.1.2 — bold text option
+## v0.1.2 — readability option
 
-- Settings → Bold text: makes all text bolder and higher-contrast for
-  easier reading; applies instantly and is remembered
+- Interface readability toggle (later replaced by bold text on paper
+  in v0.2.2)
 
 ## v0.1.1 — preview + exact pages
 

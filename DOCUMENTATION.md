@@ -146,7 +146,9 @@ separate network from the Linux computer, pick one:
 
 ## 5. Settings & accessibility
 
-- **Bold text** — makes all text bolder and higher-contrast.
+- **Bold text on paper** (in print settings) — thickens the printed
+  text itself for easier reading. Works for PDFs, documents and photos,
+  on IPP printers and CUPS queues alike; exact page selection still applies.
 - **Text size** — Normal / Large / Larger.
 - **Theme** — Dark / Light.
 - **Start automatically when I log in** — PrintBridge is ready whenever
