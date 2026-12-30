@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.0 — privacy: files are never stored
+
+- **Removed the keep/retain uploaded files option completely** — code, UI,
+  settings API and docs. There is no way to store a printed file in
+  PrintBridge
+- Temporary upload and preview copies are always deleted immediately
+  after the job is sent; abandoned uploads delete after 10 minutes
+- Print queue is live and memory-only: no print history (or filenames)
+  is written to disk, and upgrading erases legacy history/retention
+  fields from the config file
+- New GitHub banners/images in the new website look (light paper, ink,
+  orange), Made by Surya Alluri
+
 ## v0.2.2 — bold text on paper, devices wording
 
 - **Bold text on paper**: tick it in print settings and the printed text
