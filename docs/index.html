@@ -101,11 +101,11 @@ header{border-bottom:1px solid var(--line);background:var(--paper);position:stic
 .btn.quiet:hover{border-color:var(--ink);background:var(--paper)}
 .btn.small{padding:8px 16px;font-size:15px}
 
-.hero{padding:88px 0 72px}
+.hero{padding:56px 0 44px}
 .hero h1{text-wrap:balance;font-size:clamp(38px,6vw,62px);line-height:1.08;letter-spacing:-.03em;
   font-weight:720;margin:0 0 20px;max-width:15ch;overflow-wrap:break-word}
 .hero h1 .accent{color:var(--accent)}
-.hero p{font-size:20px;color:var(--muted);max-width:58ch;margin:0 0 32px}
+.hero p{font-size:20px;color:var(--muted);max-width:58ch;margin:0 0 24px}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
 .hero-note{margin-top:16px;color:var(--faint);font-size:15px}
 .enter{animation:enter .6s ease both}
@@ -113,7 +113,7 @@ header{border-bottom:1px solid var(--line);background:var(--paper);position:stic
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* product panel: the real interface idea, drawn plainly */
-.panel{margin-top:56px;border-radius:14px;background:var(--paper);
+.panel{margin-top:36px;border-radius:14px;background:var(--paper);
   box-shadow:var(--shadow);overflow:hidden}
 .panel-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   padding:16px 24px;border-bottom:1px solid var(--line)}
@@ -146,9 +146,9 @@ header{border-bottom:1px solid var(--line);background:var(--paper);position:stic
 .print-btn button:active{transform:none}
 .printed{color:var(--ok);font-weight:600;font-size:15px;margin:12px 0 0;min-height:24px}
 
-section{padding:72px 0;border-top:1px solid var(--line)}
+section{padding:48px 0;border-top:1px solid var(--line)}
 h2{text-wrap:balance;font-size:clamp(27px,4vw,38px);letter-spacing:-.025em;line-height:1.15;margin:0 0 12px;font-weight:700;max-width:24ch}
-.lede{color:var(--muted);font-size:18px;max-width:64ch;margin:0 0 40px}
+.lede{color:var(--muted);font-size:18px;max-width:64ch;margin:0 0 28px}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-block:1px solid var(--line)}
 .fact{padding:24px 24px 24px 0}
 .fact + .fact{border-left:1px solid var(--line);padding-left:24px}
@@ -185,7 +185,7 @@ summary::after{content:"+";color:var(--accent);font-weight:700;transition:transf
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--muted);max-width:68ch;margin:12px 0 0}
 
-footer{border-top:1px solid var(--line);padding:44px 0 56px;color:var(--muted);font-size:15px;background:var(--wash)}
+footer{border-top:1px solid var(--line);padding:36px 0 40px;color:var(--muted);font-size:15px;background:var(--wash)}
 footer .links{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}
 footer a{color:var(--muted);font-weight:550}
 footer a:hover{color:var(--ink);text-decoration:none}
@@ -268,6 +268,8 @@ section.in h2::after,.reveal.in h2::after{transform:scaleX(1)}
     <a href="#features">Features</a>
     <a href="#how">How it works</a>
     <a href="#install">Install</a>
+    <a href="#printers">Printers</a>
+    <a href="#roadmap">Roadmap</a>
     <a href="#faq">Questions</a>
     <a href="https://github.com/surya-alluri/printbridge">GitHub</a>
     <a class="btn small" href="https://github.com/surya-alluri/printbridge/releases/latest">Download</a>
@@ -390,6 +392,31 @@ section.in h2::after,.reveal.in h2::after{transform:scaleX(1)}
   <div class="hero-actions">
     <a class="btn" href="https://github.com/surya-alluri/printbridge/releases/latest">Download the latest release</a>
     <a class="btn quiet" href="https://github.com/surya-alluri/printbridge/blob/main/DOCUMENTATION.md">Read the full guide</a>
+  </div>
+</div></section>
+
+<section id="printers" class="reveal"><div class="wrap">
+  <h2>Works with your printer</h2>
+  <p class="lede">If it speaks a standard printing protocol, PrintBridge can use it.
+  Driver-only models work through a one-time CUPS setup with guidance built in.</p>
+  <div class="features">
+    <div class="feature"><h3>Canon Wi-Fi printers</h3><p>PIXMA and imageCLASS models over IPP, plus LBP laser models through the Canon CUPS driver.</p></div>
+    <div class="feature"><h3>HP, Epson and Brother</h3><p>AirPrint and IPP Everywhere models are discovered automatically on your network.</p></div>
+    <div class="feature"><h3>Any CUPS queue</h3><p>Already printing from Linux? PrintBridge uses the same queue, with preview and exact pages on top.</p></div>
+    <div class="feature"><h3>Honest capability checks</h3><p>Duplex, colour and paper options appear only when your printer reports support for them.</p></div>
+  </div>
+</div></section>
+
+<section id="roadmap" class="reveal"><div class="wrap">
+  <h2>Where PrintBridge is going</h2>
+  <p class="lede">Small, tested releases. Real-printer reports decide the order.</p>
+  <div class="steps">
+    <div class="step"><div class="n">Now</div><h3>Printing, done properly</h3>
+      <p>Preview, exact pages, bold text on paper, presets, diagnostics and device access.</p></div>
+    <div class="step"><div class="n">Next</div><h3>Scanning</h3>
+      <p>eSCL and AirScan support for all-in-one printers, saved straight to your computer.</p></div>
+    <div class="step"><div class="n">Later</div><h3>Booklets and posters</h3>
+      <p>Booklet imposition and poster tiling, plus more platforms if people ask.</p></div>
   </div>
 </div></section>
 
