@@ -1,5 +1,7 @@
 # PrintBridge
 
+![PrintBridge banner](assets/banner.png)
+
 **Print PDFs and photos to your Wi-Fi printer from Linux. No ads. No cloud. Files never leave your network.**
 
 [![Go](https://img.shields.io/badge/Go-1.23%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
@@ -18,6 +20,8 @@ job straight to the printer — from the laptop, or from another device's browse
 > printers on your Wi-Fi — the same protection that stops random websites scanning
 > your home network. So PrintBridge is a tiny local helper with a web interface:
 > the honest architecture that actually works, including from iOS.
+
+![PrintBridge interface: exact page selection](assets/app-preview.png)
 
 ## Features
 
@@ -140,6 +144,8 @@ Wi-Fi printer (Canon, HP, Epson, Brother — any IPP/AirPrint model)
 Issues and pull requests welcome — especially real-printer reports: model,
 what worked, what didn't, and the exact error message. Run tests with `go test ./...`
 (the suite includes a fake IPP printer, so no hardware needed).
+
+![How PrintBridge works](assets/how-it-works.png)
 
 ## Licence
 
