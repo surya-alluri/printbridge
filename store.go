@@ -126,6 +126,7 @@ type Config struct {
 	Defaults       PrintSettings `json:"defaults"`
 	RetainFiles    bool          `json:"retainFiles"`
 	Theme          string        `json:"theme"`
+	BoldText       bool          `json:"boldText"`
 	Jobs           []Job         `json:"jobs"`
 }
 

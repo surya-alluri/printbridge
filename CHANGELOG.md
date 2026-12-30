@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.2 — bold text option
+
+- Settings → Bold text: makes all text bolder and higher-contrast for
+  easier reading; applies instantly and is remembered
+
 ## v0.1.1 — preview + exact pages
 
 - Page-by-page preview: every page as a thumbnail, tap to preview large
