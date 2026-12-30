@@ -178,7 +178,9 @@
           <button id="discover-btn" class="btn primary">Find printers</button>
         </div>
       </div>
+      <label class="check"><input type="checkbox" id="show-virtual"> Show virtual printers (PDF / Boomaga)</label>
       <div id="printer-list" class="printer-list"></div>
+      <div id="lpd-list"></div>
       <div class="card">
         <h2>Add a printer by IP address</h2>
         <p class="muted">For printers on another network that this computer can still reach, or when discovery is blocked. Find the IP on the printer's screen under LAN / Wi-Fi settings.</p>
@@ -229,6 +231,13 @@
             <span><b>Bold text</b><br>
             <small class="muted">Make all text bolder and easier to read.</small></span>
           </label>
+          <div class="field"><span>Text size</span>
+            <div class="segmented" id="cfg-textsize">
+              <button data-v="normal" class="active">Normal</button>
+              <button data-v="large">Large</button>
+              <button data-v="larger">Larger</button>
+            </div>
+          </div>
           <div class="field"><span>Theme</span>
             <div class="segmented" id="cfg-theme">
               <button data-v="dark" class="active">Dark</button>
@@ -237,6 +246,12 @@
           </div>
           <button id="save-settings-btn" class="btn primary">Save settings</button>
           <p id="settings-msg" class="muted" aria-live="polite"></p>
+        </div>
+        <div class="card">
+          <h2>Check my setup</h2>
+          <p class="muted">One tap checks your printer, network access and helpers — in plain English.</p>
+          <button id="diag-btn" class="btn primary">Run checks</button>
+          <div id="diag-results"></div>
         </div>
         <div class="card">
           <h2>About</h2>

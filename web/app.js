@@ -6,7 +6,7 @@ const state = {
   status: null, printers: [], defaultPrinter: "",
   uploadToken: null, files: [], rotate: 0,
   settings: null, printerStatus: {}, wizardStep: 0, wizardPrinter: "",
-  selectedPages: new Set(), previewPage: 1,
+  selectedPages: new Set(), previewPage: 1, lpdPrinters: [],
 };
 
 const MEDIA_LABELS = {
@@ -161,11 +161,6 @@ dropzone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "
 ["dragleave","drop"].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove("drag"); }));
 dropzone.addEventListener("drop", e => uploadFiles([...e.dataTransfer.files]));
 fileInput.addEventListener("change", () => uploadFiles([...fileInput.files]));
-document.addEventListener("paste", e => {
-  const files = [...(e.clipboardData?.files || [])];
-  if (files.length) uploadFiles(files);
-});
-
 async function uploadFiles(files) {
   if (!files.length) return;
   const form = new FormData();
@@ -283,7 +278,8 @@ $("#set-pages").addEventListener("change", e => {
       const m = part.trim().match(/^(\d+)(?:-(\d+))?$/);
       if (!m) return;
       const a = +m[1], b = m[2] ? +m[2] : a;
-      for (let p = Math.min(a,b); p <= Math.max(a,b); p++) state.selectedPages.add(p);
+      for (let p = Math.min(a,b); p <= Math.min(Math.max(a,b), totalPages()); p++)
+        if (p >= 1) state.selectedPages.add(p);
     });
   }
   syncSelectionToInput();
@@ -309,8 +305,9 @@ $("#print-btn").addEventListener("click", async () => {
       settings: readSettings(),
     });
     toast("Sent to printer");
-    state.uploadToken = null; state.files = [];
+    state.uploadToken = null; state.files = []; state.selectedPages = new Set();
     $("#file-card").classList.add("hidden");
+    $("#pages-card").classList.add("hidden");
     showScreen("queue");
   } catch (err) {
     toast(err.message);
@@ -351,16 +348,25 @@ $("#save-preset-btn").addEventListener("click", async () => {
 });
 
 /* ---------- printers ---------- */
+function isVirtual(p) {
+  return p.virtual || /boomaga|pdf|virtual/i.test(p.name || "");
+}
+function visiblePrinters() {
+  const show = $("#show-virtual")?.checked;
+  return state.printers.filter(p => show || !isVirtual(p) || p.id === state.defaultPrinter);
+}
 async function loadPrinters(discover=false) {
   const data = await api("/api/printers" + (discover ? "?discover=1" : ""));
   state.printers = data.printers || [];
+  if (data.lpdPrinters) state.lpdPrinters = data.lpdPrinters;
   state.defaultPrinter = data.defaultPrinter || "";
   const sel = $("#set-printer");
   sel.innerHTML = "";
-  if (!state.printers.length) {
+  const visible = visiblePrinters();
+  if (!visible.length) {
     sel.innerHTML = `<option value="">No printer found — open Printers tab</option>`;
   }
-  state.printers.forEach(p => {
+  visible.forEach(p => {
     const o = document.createElement("option");
     o.value = p.id; o.textContent = p.name + (p.kind === "cups" ? " (CUPS)" : "");
     sel.appendChild(o);
@@ -428,12 +434,14 @@ function inkHTML(ink) {
 function renderPrinters() {
   const list = $("#printer-list");
   if (!list) return;
-  if (!state.printers.length) {
+  renderLPDGuidance();
+  const visible = visiblePrinters();
+  if (!visible.length) {
     list.innerHTML = `<div class="empty">No printers yet.<br>
       Tap <b>Find printers</b> — make sure the printer is on and on a network this computer can reach.</div>`;
     return;
   }
-  list.innerHTML = state.printers.map(p => {
+  list.innerHTML = visible.map(p => {
     const st = state.printerStatus[p.id];
     const dot = !st ? "" : (st.state === "idle" ? "on" : st.state === "printing" ? "busy" : "off");
     const where = p.kind === "cups" ? "CUPS queue on this computer"
@@ -472,11 +480,33 @@ function renderPrinters() {
     } catch (err) { toast(err.message); }
   }));
 }
+function renderLPDGuidance() {
+  const box = $("#lpd-list");
+  if (!box) return;
+  const lpd = (state.lpdPrinters || []).filter(d =>
+    !state.printers.some(p => p.kind === "cups" && d.ip && (p.name || "").toLowerCase().includes("canon") && /canon/i.test(d.model || d.name || "")));
+  if (!lpd.length) { box.innerHTML = ""; return; }
+  box.innerHTML = lpd.map(d => `<article class="guidance-card">
+    <h3>Found ${esc(d.model || d.name)} — needs its driver first</h3>
+    <p class="muted">This printer is on your network (${esc(d.ip || d.host)}) but does not speak
+    IPP/AirPrint, so apps cannot print to it directly. It needs the manufacturer's
+    Linux driver installed once, as a CUPS queue. Then it appears here like any printer.</p>
+    <ol>
+      <li>Download the Linux driver for <b>${esc(d.model || d.name)}</b> from the manufacturer's website (for Canon LBP lasers: “UFRII LT Printer Driver for Linux”).</li>
+      <li>Install it (double-click the .deb), then add the printer in your system <b>Printers</b> settings using its IP address <b>${esc(d.ip || "")}</b>.</li>
+      <li>Come back here and tap <b>Find printers</b> — it will show as a CUPS queue, ready to print.</li>
+    </ol>
+  </article>`).join("");
+}
+$("#show-virtual").addEventListener("change", () => { loadPrinters(false); });
 $("#discover-btn").addEventListener("click", async e => {
   e.target.disabled = true; e.target.textContent = "Searching…";
   try {
     await loadPrinters(true);
-    toast(state.printers.length ? `Found ${state.printers.length} printer(s)` : "No printers found on this network");
+    const real = visiblePrinters().length;
+    toast(real ? `Found ${real} printer(s)` :
+      state.lpdPrinters.length ? "Found a printer that needs its driver — see guidance below" :
+      "No printers found on this network");
     state.printers.forEach(p => loadPrinterStatus(p.id));
   } catch (err) { toast(err.message); }
   e.target.disabled = false; e.target.textContent = "Find printers";
@@ -549,6 +579,8 @@ function renderSettings() {
   $("#cfg-autostart").checked = !!s.autostart;
   $("#cfg-bold").checked = !!s.boldText;
   document.body.classList.toggle("bold-text", !!s.boldText);
+  segmented("#cfg-textsize", s.textSize || "normal");
+  applyTextSize(s.textSize || "normal");
   segmented("#cfg-theme", s.theme || "dark");
   document.body.classList.toggle("light", s.theme === "light");
   $("#lan-address").textContent = s.lanAccess && s.lanIP
@@ -567,12 +599,14 @@ $("#save-settings-btn").addEventListener("click", async () => {
       retainFiles: $("#cfg-retain").checked,
       theme: segmented("#cfg-theme"),
       boldText: $("#cfg-bold").checked,
+      textSize: segmented("#cfg-textsize"),
     };
     if (pin !== "") body.pin = pin;
     const d = await postJSON("/api/settings", body);
     await postJSON("/api/autostart", {enabled: $("#cfg-autostart").checked}).catch(()=>{});
     document.body.classList.toggle("light", body.theme === "light");
     document.body.classList.toggle("bold-text", body.boldText);
+    applyTextSize(body.textSize);
     $("#settings-msg").textContent = d.restartNeeded
       ? "Saved. Restart PrintBridge (close and reopen from the menu) for Wi-Fi access change."
       : "Saved.";
@@ -582,6 +616,22 @@ $("#save-settings-btn").addEventListener("click", async () => {
 });
 $("#cfg-bold").addEventListener("change", (e) =>
   document.body.classList.toggle("bold-text", e.target.checked));
+function applyTextSize(v) {
+  document.body.classList.toggle("text-large", v === "large");
+  document.body.classList.toggle("text-larger", v === "larger");
+}
+$$("#cfg-textsize button").forEach(b =>
+  b.addEventListener("click", () => applyTextSize(b.dataset.v)));
+$("#diag-btn").addEventListener("click", async e => {
+  e.target.disabled = true; e.target.textContent = "Checking…";
+  try {
+    const d = await api("/api/diagnostics");
+    $("#diag-results").innerHTML = d.checks.map(c =>
+      `<div class="diag-row"><span class="diag-mark ${c.ok ? "ok" : "bad"}">${c.ok ? "✓" : "!"}</span>
+       <div><b>${esc(c.name)}</b><br><span class="muted">${esc(c.detail)}</span></div></div>`).join("");
+  } catch (err) { toast(err.message); }
+  e.target.disabled = false; e.target.textContent = "Run checks";
+});
 $("#rerun-wizard-btn").addEventListener("click", () => startWizard());
 
 /* ---------- PIN ---------- */
@@ -777,3 +827,28 @@ function applyDuplexCapability(caps) {
   }
   updateSummary();
 }
+
+/* ---------- paste, drag anywhere, keyboard ---------- */
+document.addEventListener("paste", e => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (files.length) { e.preventDefault(); showScreen("print"); uploadFiles(files); }
+});
+["dragenter","dragover"].forEach(ev => document.addEventListener(ev, e => {
+  if (e.dataTransfer?.types?.includes("Files")) {
+    e.preventDefault(); document.body.classList.add("dragging-file");
+  }
+}));
+["dragleave","drop"].forEach(ev => document.addEventListener(ev, e => {
+  if (ev === "drop" && e.dataTransfer?.files?.length) {
+    e.preventDefault(); showScreen("print"); uploadFiles([...e.dataTransfer.files]);
+  }
+  document.body.classList.remove("dragging-file");
+}));
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
+    const btn = $("#print-btn");
+    if (btn && !btn.disabled && $("#screen-print").classList.contains("active")) {
+      e.preventDefault(); btn.click();
+    }
+  }
+});

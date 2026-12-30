@@ -204,3 +204,19 @@ body.light.bold-text { --muted: #3d3833; }
 body.bold-text h1, body.bold-text h2, body.bold-text h3, body.bold-text strong { font-weight: 800; }
 body.bold-text button, body.bold-text input, body.bold-text select, body.bold-text textarea { font-weight: 700; }
 body.bold-text .muted { font-weight: 600; }
+
+/* Text size (Settings) */
+body.text-large { font-size: 18px; }
+body.text-larger { font-size: 20px; }
+
+/* LPD-only printer guidance + diagnostics */
+.guidance-card { border: 1px solid var(--warning); border-radius: var(--radius);
+  padding: 18px 20px; margin-top: 16px; background: var(--surface); }
+.guidance-card h3 { margin: 0 0 6px; }
+.guidance-card ol { margin: 8px 0 0; padding-left: 22px; }
+.diag-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.diag-row:last-child { border-bottom: 0; }
+.diag-mark { font-weight: 800; flex: 0 0 22px; text-align: center; }
+.diag-mark.ok { color: var(--success); }
+.diag-mark.bad { color: var(--warning); }
+body.dragging-file .dropzone { border-color: var(--orange); background: rgba(255,106,0,.08); }
