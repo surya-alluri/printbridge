@@ -8,6 +8,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"net"
+	"sort"
 	"strings"
 	"time"
 )
@@ -20,6 +21,7 @@ type discoveredPrinter struct {
 	TLS      bool              `json:"tls"`
 	Resource string            `json:"resource"`
 	Model    string            `json:"model"`
+	LPDOnly  bool              `json:"lpdOnly,omitempty"` // no IPP/AirPrint; needs a CUPS driver queue
 	TXT      map[string]string `json:"-"`
 }
 
@@ -181,7 +183,7 @@ func parseDNSPacket(data []byte) ([]dnsRecord, error) {
 
 // discoverPrinters browses mDNS for about `wait` and returns printers found.
 func discoverPrinters(wait time.Duration) []discoveredPrinter {
-	services := []string{"_ipp._tcp.local", "_ipps._tcp.local"}
+	services := []string{"_ipp._tcp.local", "_ipps._tcp.local", "_printer._tcp.local"}
 	query := buildMDNSQuery(services)
 	var all []dnsRecord
 
@@ -219,7 +221,7 @@ func assemblePrinters(records []dnsRecord) []discoveredPrinter {
 	for _, r := range records {
 		switch r.Type {
 		case 12:
-			if strings.Contains(r.Name, "_ipp._tcp") || strings.Contains(r.Name, "_ipps._tcp") {
+			if strings.Contains(r.Name, "_ipp._tcp") || strings.Contains(r.Name, "_ipps._tcp") || strings.Contains(r.Name, "_printer._tcp") {
 				if r.Target != "" {
 					instances[r.Target] = true
 				}
@@ -237,9 +239,27 @@ func assemblePrinters(records []dnsRecord) []discoveredPrinter {
 			}
 		}
 	}
+	// Hosts that speak IPP: their LPD advertisement is the same printer.
+	ippHosts := map[string]bool{}
+	for inst := range instances {
+		if strings.Contains(inst, "._ipp._tcp") || strings.Contains(inst, "._ipps._tcp") {
+			if s, ok := srv[inst]; ok {
+				ippHosts[s.Target] = true
+			}
+		}
+	}
 	seen := map[string]bool{}
 	var out []discoveredPrinter
+	// IPP instances first so an LPD advertisement of the same printer
+	// is recognised as a duplicate, never the other way round.
+	var instList []string
 	for inst := range instances {
+		instList = append(instList, inst)
+	}
+	sort.Slice(instList, func(i, j int) bool {
+		return strings.Contains(instList[j], "._printer._tcp") && !strings.Contains(instList[i], "._printer._tcp")
+	})
+	for _, inst := range instList {
 		s, ok := srv[inst]
 		if !ok || s.Target == "" {
 			continue
@@ -255,8 +275,12 @@ func assemblePrinters(records []dnsRecord) []discoveredPrinter {
 			continue
 		}
 		seen[key] = true
+		lpdOnly := strings.Contains(inst, "._printer._tcp")
+		if lpdOnly && ippHosts[s.Target] {
+			continue // same printer already found over IPP
+		}
 		name := inst
-		for _, suf := range []string{"._ipp._tcp.local", "._ipps._tcp.local", "._ipp._tcp", "._ipps._tcp"} {
+		for _, suf := range []string{"._ipp._tcp.local", "._ipps._tcp.local", "._printer._tcp.local", "._ipp._tcp", "._ipps._tcp", "._printer._tcp"} {
 			name = strings.TrimSuffix(name, suf)
 		}
 		model := ""
@@ -267,9 +291,10 @@ func assemblePrinters(records []dnsRecord) []discoveredPrinter {
 			}
 		}
 		port := s.Port
-		if port == 0 {
+		if port == 0 && !lpdOnly {
 			port = 631
 		}
+		model = strings.Trim(model, "()")
 		out = append(out, discoveredPrinter{
 			Name:     name,
 			Host:     strings.TrimSuffix(s.Target, "."),
@@ -278,6 +303,7 @@ func assemblePrinters(records []dnsRecord) []discoveredPrinter {
 			TLS:      strings.Contains(inst, "_ipps._tcp"),
 			Resource: rp,
 			Model:    model,
+			LPDOnly:  lpdOnly,
 			TXT:      t,
 		})
 	}

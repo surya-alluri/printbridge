@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.2.0 — flawless pass + full documentation
+
+- LPD-only printers (e.g. Canon LBP6030w) are now discovered and shown
+  with step-by-step driver guidance instead of "no printers found"
+- Virtual printers (Boomaga/PDF) hidden by default, toggle to show
+- Settings → Check my setup: one-tap plain-English diagnostics
+- Text size option (Normal/Large/Larger) beside Bold text
+- Paste an image, drag a file anywhere, Ctrl+P to print
+- Last-used print settings are remembered
+- Full documentation: DOCUMENTATION.md complete guide, README and
+  website refreshed
+- Audit fixes: duplicate paste handler, page selection reset after
+  printing, page-range clamping, API never returns null lists,
+  virtual queues never become the default printer
+
+
 ## v0.1.3 — autostart fix
 
 - Fixed .deb file permissions: the systemd user service, desktop entry,

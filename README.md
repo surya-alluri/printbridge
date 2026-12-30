@@ -22,12 +22,14 @@ job straight to the printer — from the laptop, or from your phone/iPad browser
 
 - **Documents & photos** — PDF, JPG, PNG, GIF, WEBP, BMP, TIFF, TXT; Office files
   (DOCX/XLSX/PPTX/ODT…) when LibreOffice is installed; multiple photos grouped onto sheets
-- **Preview before printing** — PDF and photo preview, page count, live sheet estimate
+- **Preview before printing** — every page as a thumbnail, tap to preview large,
+  **tick pages to print only those pages**, All/Odd/Even shortcuts, live sheet estimate
 - **Full settings** — copies, collate, page ranges, colour / black-&-white, duplex
   (long/short edge), paper size & type, quality (draft/normal/high), orientation,
   scaling (fit/fill/actual), pages-per-sheet (1/2/4/6/9), reverse order, rotation
-- **Printer discovery** — mDNS (IPP/IPPS), CUPS queues already on your machine,
-  network scan, and add-by-IP for printers on another routed network
+- **Printer discovery** — mDNS (IPP/IPPS), CUPS queues, network scan, add-by-IP,
+  and LPD-only printers (e.g. Canon LBP lasers) shown with driver guidance
+  instead of silently finding nothing; virtual PDF queues hidden by default
 - **Smart format handling** — PDF-capable printers receive the PDF untouched;
   Canon inkjets that only accept raster (URF/PWG) get pages rendered locally
 - **Queue, history, cancel** — live job status from the printer, ink levels when
@@ -36,6 +38,12 @@ job straight to the printer — from the laptop, or from your phone/iPad browser
 - **Print from iPad/phone** — optional home-Wi-Fi access protected by a PIN;
   add to home screen, no app install
 - **Private by design** — no account, no ads, no telemetry, uploads auto-delete
+- **Easy to read, easy to check** — Bold text and text-size options,
+  paste/drag-anywhere/Ctrl+P printing, last settings remembered, and a
+  one-tap **Check my setup** diagnostics panel in plain English
+
+📖 **Full guide: [DOCUMENTATION.md](DOCUMENTATION.md)** — install, printing,
+phone/iPad access, driver-only printers, privacy, troubleshooting.
 
 ## Install
 
@@ -123,7 +131,6 @@ Wi-Fi printer (Canon, HP, Epson, Brother — any IPP/AirPrint model)
 
 - Scanning via eSCL/AirScan (where the printer exposes it)
 - Booklet / poster imposition
-- Client-side pages-per-sheet for rendered PDFs
 - Windows/macOS builds if people ask
 
 ## Contributing

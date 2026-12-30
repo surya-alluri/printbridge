@@ -21,6 +21,7 @@ type Printer struct {
 	Resource string `json:"resource,omitempty"`
 	CUPSName string `json:"cupsName,omitempty"`
 	Manual   bool   `json:"manual,omitempty"`
+	Virtual  bool   `json:"virtual,omitempty"` // PDF/virtual queue, hidden by default in UI
 	LastSeen string `json:"lastSeen,omitempty"`
 }
 
@@ -127,6 +128,7 @@ type Config struct {
 	RetainFiles    bool          `json:"retainFiles"`
 	Theme          string        `json:"theme"`
 	BoldText       bool          `json:"boldText"`
+	TextSize       string        `json:"textSize,omitempty"` // normal | large | larger
 	Jobs           []Job         `json:"jobs"`
 }
 
@@ -167,6 +169,16 @@ func loadStore() (*store, error) {
 				s.cfg.Port = 8787
 			}
 		}
+	}
+	// Never hand the UI null lists.
+	if s.cfg.Printers == nil {
+		s.cfg.Printers = []Printer{}
+	}
+	if s.cfg.Jobs == nil {
+		s.cfg.Jobs = []Job{}
+	}
+	if s.cfg.Presets == nil {
+		s.cfg.Presets = []Preset{}
 	}
 	return s, nil
 }
@@ -223,7 +235,7 @@ func (s *store) upsertPrinter(p Printer) Printer {
 		p.ID = newID("printer")
 	}
 	s.cfg.Printers = append(s.cfg.Printers, p)
-	if s.cfg.DefaultPrinter == "" {
+	if s.cfg.DefaultPrinter == "" && !p.Virtual {
 		s.cfg.DefaultPrinter = p.ID
 	}
 	s.saveLocked()

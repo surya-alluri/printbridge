@@ -29,7 +29,7 @@ import (
 //go:embed web
 var webFS embed.FS
 
-var version = "0.1.3"
+var version = "0.2.0"
 
 type server struct {
 	store *store
@@ -181,6 +181,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/settings", s.auth(s.handleSettings))
 	mux.HandleFunc("/api/setup/complete", s.auth(s.handleSetupComplete))
 	mux.HandleFunc("/api/autostart", s.auth(s.handleAutostart))
+	mux.HandleFunc("/api/diagnostics", s.auth(s.handleDiagnostics))
 	mux.HandleFunc("/api/openfile", s.auth(s.handleOpenFile))
 	sub, _ := fs.Sub(webFS, "web")
 	mux.Handle("/", http.FileServer(http.FS(sub)))
@@ -238,7 +239,7 @@ func (s *server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"version": version, "setupDone": cfg.SetupDone, "port": cfg.Port,
 		"lanAccess": cfg.LANAccess, "lanIP": lanIP(), "pinSet": cfg.PIN != "",
 		"defaultPrinter": cfg.DefaultPrinter, "defaults": cfg.Defaults,
-		"presets": cfg.Presets, "theme": cfg.Theme, "retainFiles": cfg.RetainFiles, "boldText": cfg.BoldText,
+		"presets": cfg.Presets, "theme": cfg.Theme, "retainFiles": cfg.RetainFiles, "boldText": cfg.BoldText, "textSize": cfg.TextSize,
 		"cupsAvailable":        cupsAvailable(),
 		"rendererAvailable":    lookPathAny("pdftoppm", "mutool", "gs") != "",
 		"libreOfficeAvailable": lookPathAny("libreoffice", "soffice") != "",
@@ -248,8 +249,16 @@ func (s *server) handleStatus(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) handlePrinters(w http.ResponseWriter, r *http.Request) {
 	discover := r.URL.Query().Get("discover") == "1"
+	var lpd []discoveredPrinter
 	if discover {
 		for _, d := range discoverPrinters(2500 * time.Millisecond) {
+			if d.LPDOnly {
+				// Seen on the network but speaks no IPP/AirPrint: it needs
+				// a manufacturer CUPS driver queue before it can print.
+				// Report it separately so the UI can explain, not hide it.
+				lpd = append(lpd, d)
+				continue
+			}
 			kind := "ipp"
 			if d.TLS {
 				kind = "ipps"
@@ -265,7 +274,10 @@ func (s *server) handlePrinters(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	cfg := s.store.snapshot()
-	writeJSON(w, map[string]any{"printers": cfg.Printers, "defaultPrinter": cfg.DefaultPrinter})
+	if lpd == nil {
+		lpd = []discoveredPrinter{}
+	}
+	writeJSON(w, map[string]any{"printers": cfg.Printers, "defaultPrinter": cfg.DefaultPrinter, "lpdPrinters": lpd})
 }
 
 func (s *server) handleManualPrinter(w http.ResponseWriter, r *http.Request) {
@@ -549,6 +561,8 @@ func (s *server) handlePrint(w http.ResponseWriter, r *http.Request) {
 		Status: "sending", CreatedAt: time.Now(), UpdatedAt: time.Now(),
 	})
 	cfg := s.store.snapshot()
+	// Remember these settings so the next print starts where this one left off.
+	s.store.update(func(c *Config) { c.Defaults = in.Settings })
 	go func() {
 		detail, ippID, err := executePrint(printRequest{
 			Printer: printer, Settings: in.Settings, Files: files, JobName: jobName,
@@ -706,6 +720,7 @@ func (s *server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		RetainFiles *bool          `json:"retainFiles"`
 		Theme       *string        `json:"theme"`
 		BoldText    *bool          `json:"boldText"`
+		TextSize    *string        `json:"textSize"`
 		Defaults    *PrintSettings `json:"defaults"`
 	}
 	readJSON(r, &in)
@@ -727,12 +742,65 @@ func (s *server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		if in.BoldText != nil {
 			c.BoldText = *in.BoldText
 		}
+		if in.TextSize != nil {
+			c.TextSize = *in.TextSize
+		}
 		if in.Defaults != nil {
 			c.Defaults = *in.Defaults
 		}
 	})
 	writeJSON(w, map[string]any{"ok": true, "restartNeeded": restartNeeded,
 		"lanAccess": cfg.LANAccess, "pinSet": cfg.PIN != ""})
+}
+
+// handleDiagnostics runs plain-English health checks for the Settings
+// "Check my setup" panel: what works, what does not, and what to do.
+func (s *server) handleDiagnostics(w http.ResponseWriter, r *http.Request) {
+	cfg := s.store.snapshot()
+	type check struct {
+		Name   string `json:"name"`
+		OK     bool   `json:"ok"`
+		Detail string `json:"detail"`
+	}
+	var checks []check
+	add := func(name string, ok bool, detail string) {
+		checks = append(checks, check{name, ok, detail})
+	}
+	real := 0
+	for _, p := range cfg.Printers {
+		if !p.Virtual {
+			real++
+		}
+	}
+	add("Printers", real > 0, fmt.Sprintf("%d real printer(s) known", real))
+	if p, ok := s.store.printerByID(cfg.DefaultPrinter); ok {
+		reachable, detail := false, ""
+		if p.Kind == "cups" {
+			reachable = cupsAvailable()
+			detail = p.Name + " (CUPS queue)"
+		} else {
+			_, err := p.target().getPrinterAttributes()
+			reachable = err == nil
+			detail = p.Name
+			if err != nil {
+				detail += " — not reachable. Is it on, and on a network this computer can reach?"
+			}
+		}
+		add("Default printer reachable", reachable, detail)
+	} else {
+		add("Default printer reachable", false, "No default printer set — open the Printers tab")
+	}
+	add("CUPS (driver queues)", cupsAvailable(), "Needed for printers without IPP/AirPrint, e.g. Canon LBP lasers")
+	renderer := lookPathAny("pdftoppm", "mutool", "gs")
+	add("PDF renderer", renderer != "", "poppler-utils renders pages for raster-only printers and previews")
+	add("LibreOffice", lookPathAny("libreoffice", "soffice") != "", "Only needed to print Office documents (DOCX/XLSX/PPTX)")
+	if cfg.LANAccess {
+		add("Phone/iPad access", true, fmt.Sprintf("On — open http://%s:%d on your home Wi-Fi", lanIP(), cfg.Port))
+	} else {
+		add("Phone/iPad access", false, "Off — turn it on in Settings to print from phone/iPad")
+	}
+	add("Start at login", autostartEnabled(), "PrintBridge starts automatically when you log in")
+	writeJSON(w, map[string]any{"version": version, "checks": checks})
 }
 
 func (s *server) handleSetupComplete(w http.ResponseWriter, r *http.Request) {

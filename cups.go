@@ -26,11 +26,24 @@ func cupsPrinters() []Printer {
 			name := fields[1]
 			printers = append(printers, Printer{
 				ID: "cups-" + name, Name: name, Kind: "cups", CUPSName: name,
-				Model: "CUPS queue on this computer",
+				Model: "CUPS queue on this computer", Virtual: isVirtualQueue(name),
 			})
 		}
 	}
 	return printers
+}
+
+// isVirtualQueue reports whether a CUPS queue is a virtual/PDF printer
+// rather than real hardware (Boomaga, cups-pdf, ...). The UI hides these
+// by default so people only see printers that put ink on paper.
+func isVirtualQueue(name string) bool {
+	n := strings.ToLower(name)
+	for _, v := range []string{"boomaga", "pdf", "virtual", "print-to-file", "print_to_file"} {
+		if strings.Contains(n, v) {
+			return true
+		}
+	}
+	return false
 }
 
 func cupsAvailable() bool {

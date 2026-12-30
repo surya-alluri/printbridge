@@ -344,3 +344,42 @@ func TestCUPSArgsExactPages(t *testing.T) {
 		t.Error("canonical page range wrong")
 	}
 }
+
+func TestMDNSLPDOnlyPrinter(t *testing.T) {
+	// Canon LBP6030w-style: advertises only _printer._tcp (LPD), no IPP.
+	records := []dnsRecord{
+		{Name: "_printer._tcp.local", Type: 12, Target: "Canon LBP6030w._printer._tcp.local"},
+		{Name: "Canon LBP6030w._printer._tcp.local", Type: 33, Target: "Canon0930e4.local", Port: 515},
+		{Name: "Canon LBP6030w._printer._tcp.local", Type: 16, TXT: map[string]string{"product": "(CNLBP6030w/6018w)", "pdl": "application/octet-stream"}},
+		{Name: "Canon0930e4.local", Type: 1, IP: "192.168.1.27"},
+	}
+	printers := assemblePrinters(records)
+	if len(printers) != 1 || !printers[0].LPDOnly {
+		t.Fatalf("printers = %+v, want one LPD-only", printers)
+	}
+	if printers[0].IP != "192.168.1.27" || printers[0].Model != "CNLBP6030w/6018w" {
+		t.Errorf("printer = %+v", printers[0])
+	}
+	// Same host also speaking IPP: LPD entry must be dropped as duplicate.
+	records = append(records,
+		dnsRecord{Name: "_ipp._tcp.local", Type: 12, Target: "Canon LBP6030w._ipp._tcp.local"},
+		dnsRecord{Name: "Canon LBP6030w._ipp._tcp.local", Type: 33, Target: "Canon0930e4.local", Port: 631},
+	)
+	printers = assemblePrinters(records)
+	if len(printers) != 1 || printers[0].LPDOnly {
+		t.Fatalf("printers = %+v, want one IPP printer only", printers)
+	}
+}
+
+func TestVirtualQueueDetection(t *testing.T) {
+	for _, n := range []string{"Boomaga", "CUPS-PDF", "PDF", "Virtual_Printer"} {
+		if !isVirtualQueue(n) {
+			t.Errorf("%q should be virtual", n)
+		}
+	}
+	for _, n := range []string{"Canon-LBP6030w", "HP_LaserJet", "EPSON_L3250"} {
+		if isVirtualQueue(n) {
+			t.Errorf("%q should be real", n)
+		}
+	}
+}
