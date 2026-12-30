@@ -547,6 +547,8 @@ function renderSettings() {
   $("#cfg-lan").checked = !!s.lanAccess;
   $("#cfg-retain").checked = !!s.retainFiles;
   $("#cfg-autostart").checked = !!s.autostart;
+  $("#cfg-bold").checked = !!s.boldText;
+  document.body.classList.toggle("bold-text", !!s.boldText);
   segmented("#cfg-theme", s.theme || "dark");
   document.body.classList.toggle("light", s.theme === "light");
   $("#lan-address").textContent = s.lanAccess && s.lanIP
@@ -564,11 +566,13 @@ $("#save-settings-btn").addEventListener("click", async () => {
       lanAccess: $("#cfg-lan").checked,
       retainFiles: $("#cfg-retain").checked,
       theme: segmented("#cfg-theme"),
+      boldText: $("#cfg-bold").checked,
     };
     if (pin !== "") body.pin = pin;
     const d = await postJSON("/api/settings", body);
     await postJSON("/api/autostart", {enabled: $("#cfg-autostart").checked}).catch(()=>{});
     document.body.classList.toggle("light", body.theme === "light");
+    document.body.classList.toggle("bold-text", body.boldText);
     $("#settings-msg").textContent = d.restartNeeded
       ? "Saved. Restart PrintBridge (close and reopen from the menu) for Wi-Fi access change."
       : "Saved.";
@@ -576,6 +580,8 @@ $("#save-settings-btn").addEventListener("click", async () => {
     renderSettings();
   } catch (err) { toast(err.message); }
 });
+$("#cfg-bold").addEventListener("change", (e) =>
+  document.body.classList.toggle("bold-text", e.target.checked));
 $("#rerun-wizard-btn").addEventListener("click", () => startWizard());
 
 /* ---------- PIN ---------- */
