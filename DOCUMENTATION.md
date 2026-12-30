@@ -85,7 +85,7 @@ Install these graphically from your Software store if you need them:
 ### Print from phone / iPad
 
 Enable **Settings → Print from phone / iPad on home Wi-Fi**, restart
-PrintBridge, then open the shown address (e.g. `http://192.168.1.40:8787`)
+PrintBridge, then open the shown address (e.g. `http://192.168.1.50:8787`)
 in Safari/Chrome on the same Wi-Fi. Add it to the home screen for an
 app-like icon. Set a **PIN** in Settings so only your devices can print.
 

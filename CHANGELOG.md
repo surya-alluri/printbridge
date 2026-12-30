@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.1 — professional website + UI polish
+
+- Website redesigned: animated backdrop, live exact-pages demo,
+  scroll-reveal sections, feature marquee, honest comparison table
+- App UI polish: hover/press motion, print-button emphasis, toast
+  animation — all respecting prefers-reduced-motion
+- Documentation examples and tests use generic addresses only
+
 ## v0.2.0 — flawless pass + full documentation
 
 - LPD-only printers (e.g. Canon LBP6030w) are now discovered and shown
