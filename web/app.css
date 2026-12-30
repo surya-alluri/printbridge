@@ -220,3 +220,25 @@ body.text-larger { font-size: 20px; }
 .diag-mark.ok { color: var(--success); }
 .diag-mark.bad { color: var(--warning); }
 body.dragging-file .dropzone { border-color: var(--orange); background: rgba(255,106,0,.08); }
+
+/* Polish: motion & feedback */
+.card, .printer-card { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.printer-card:hover { transform: translateY(-3px); border-color: rgba(255,106,0,.5); }
+.btn { transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.btn.primary:not(:disabled) { box-shadow: 0 8px 24px rgba(255,106,0,.3); }
+.btn.primary:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(255,106,0,.4); }
+.btn:active { transform: scale(.98); }
+.nav-btn { transition: background .18s ease, color .18s ease, transform .18s ease; }
+.nav-btn:active { transform: scale(.97); }
+.thumb { transition: transform .15s ease, border-color .15s ease; }
+.thumb:hover { transform: translateY(-3px); }
+.dropzone { transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.dropzone:hover, .dropzone.drag { border-color: var(--orange); background: rgba(255,106,0,.07); }
+.segmented button { transition: background .18s ease, color .18s ease; }
+.preset-chip { transition: transform .15s ease, border-color .15s ease; }
+.preset-chip:hover { transform: translateY(-2px); border-color: var(--orange); }
+.toast { animation: toast-in .3s cubic-bezier(.2,1.4,.4,1); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
