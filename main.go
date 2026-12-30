@@ -239,7 +239,7 @@ func (s *server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"version": version, "setupDone": cfg.SetupDone, "port": cfg.Port,
 		"lanAccess": cfg.LANAccess, "lanIP": lanIP(), "pinSet": cfg.PIN != "",
 		"defaultPrinter": cfg.DefaultPrinter, "defaults": cfg.Defaults,
-		"presets": cfg.Presets, "theme": cfg.Theme, "retainFiles": cfg.RetainFiles, "boldText": cfg.BoldText, "textSize": cfg.TextSize,
+		"presets": cfg.Presets, "theme": cfg.Theme, "retainFiles": cfg.RetainFiles, "textSize": cfg.TextSize,
 		"cupsAvailable":        cupsAvailable(),
 		"rendererAvailable":    lookPathAny("pdftoppm", "mutool", "gs") != "",
 		"libreOfficeAvailable": lookPathAny("libreoffice", "soffice") != "",
@@ -719,7 +719,6 @@ func (s *server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		PIN         *string        `json:"pin"`
 		RetainFiles *bool          `json:"retainFiles"`
 		Theme       *string        `json:"theme"`
-		BoldText    *bool          `json:"boldText"`
 		TextSize    *string        `json:"textSize"`
 		Defaults    *PrintSettings `json:"defaults"`
 	}
@@ -738,9 +737,6 @@ func (s *server) handleSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		if in.Theme != nil {
 			c.Theme = *in.Theme
-		}
-		if in.BoldText != nil {
-			c.BoldText = *in.BoldText
 		}
 		if in.TextSize != nil {
 			c.TextSize = *in.TextSize
