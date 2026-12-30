@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/json"
 	"image"
 	"image/color"
 	"image/png"
@@ -413,5 +414,24 @@ func TestBoldenImageThickensText(t *testing.T) {
 	// Far from the stroke, white stays white.
 	if out.Pix[out.PixOffset(0, 0)] != 0xFF {
 		t.Errorf("white background changed")
+	}
+}
+
+func TestPrivacyNoStoredFilesOrHistory(t *testing.T) {
+	dir, err := os.MkdirTemp("", "printbridge-upload-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(dir, "secret.pdf")
+	os.WriteFile(p, []byte("%PDF"), 0o600)
+	deleteUploadFiles("tok-test", []uploadedFile{{Name: "secret.pdf", Path: p, Kind: "pdf"}})
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Errorf("temp upload not deleted")
+	}
+	s := &store{jobs: []Job{}}
+	s.addJob(Job{ID: "j1", Name: "secret.pdf"})
+	data, _ := json.Marshal(s.cfg)
+	if strings.Contains(string(data), "secret") || strings.Contains(string(data), "retain") {
+		t.Errorf("config persists history/retention: %s", data)
 	}
 }
