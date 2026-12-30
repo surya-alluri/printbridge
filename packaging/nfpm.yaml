@@ -16,6 +16,8 @@ recommends:
 contents:
   - src: ./printbridge
     dst: /usr/bin/printbridge
+    file_info:
+      mode: 0755
   - src: ./packaging/printbridge.desktop
     dst: /usr/share/applications/printbridge.desktop
   - src: ./assets/printbridge.svg
