@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.3 — autostart fix
+
+- Fixed .deb file permissions: the systemd user service, desktop entry,
+  and icon are now world-readable (0644), so "Start automatically when
+  I log in" actually enables — previously systemd could not see the
+  service file on some systems
+
 ## v0.1.2 — bold text option
 
 - Settings → Bold text: makes all text bolder and higher-contrast for
