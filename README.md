@@ -12,7 +12,6 @@ Made by **Surya Alluri**.
 [![Licence](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-orange)](LICENSE-MIT)
 [![RAM](https://img.shields.io/badge/RAM-~12%20MB-orange)](#how-light-is-it)
 [![Website](https://img.shields.io/badge/website-printbridge-orange)](https://surya-alluri.github.io/printbridge/)
-[![YouTube](https://img.shields.io/badge/YouTube-%40LocalLabHQ-red?logo=youtube)](https://www.youtube.com/@LocalLabHQ)
 
 Your Canon printer's own app is buggy. The third-party printing app shows ads.
 PrintBridge is the third option: a tiny Linux app written in **Go** with a **graphical setup wizard**
@@ -25,14 +24,6 @@ job straight to the printer — from the laptop, or from another device's browse
 > the honest architecture that actually works, including from iOS.
 
 ![PrintBridge interface: exact page selection](assets/app-preview.png)
-
-## ▶ Watch the video
-
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=CfDDheEjVys"><img src="assets/video-thumbnail.png" alt="Watch: PrintBridge — No App. No Ads. No Cloud. Just Print." width="640"></a>
-</p>
-
-<p align="center"><strong><a href="https://www.youtube.com/watch?v=CfDDheEjVys">PrintBridge — No App. No Ads. No Cloud. Just Print.</a></strong> · on the <a href="https://www.youtube.com/@LocalLabHQ">Local Lab YouTube channel</a></p>
 
 ## Features
 
@@ -53,7 +44,7 @@ job straight to the printer — from the laptop, or from another device's browse
 - **Presets** — "Exam notes · B/W duplex", "Photo · glossy 4×6", plus your own
 - **Print from other devices** — optional home-Wi-Fi access protected by a PIN;
   add to home screen, no app install
-- **Private by design** — no account, no ads, no telemetry, files never stored, temporary copies auto-delete
+- **Private by design** — no account, no ads, no telemetry, files never stored permanently, temporary copy + history auto-delete after 1 hour
 - **Bold text on paper** — one tick thickens printed text for easier reading
 - **Easy to read, easy to check** — text-size options,
   paste/drag-anywhere/Ctrl+P printing, last settings remembered, and a
@@ -142,7 +133,7 @@ Wi-Fi printer (Canon, HP, Epson, Brother — any IPP/AirPrint model)
   in the wizard/Settings, with an optional PIN
 - IPPS printers use self-signed certificates; PrintBridge accepts them on your
   LAN only (this is how AirPrint printers ship)
-- Files are never stored: temporary copies are deleted immediately after printing, and no print history is kept on disk. There is no retention option
+- Files are never stored permanently: the temporary copy stays loaded for 1 hour (print odd, then even without reselecting), then auto-deletes with the print history. No history is kept on disk
 
 ## Roadmap
 
