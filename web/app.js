@@ -307,10 +307,8 @@ $("#print-btn").addEventListener("click", async () => {
       printerId: $("#set-printer").value,
       settings: readSettings(),
     });
-    toast("Sent to printer");
-    state.uploadToken = null; state.files = []; state.selectedPages = new Set();
-    $("#file-card").classList.add("hidden");
-    $("#pages-card").classList.add("hidden");
+    toast("Sent to printer — file stays loaded for 1 hour. Flip paper, pick Even, print again.");
+    // Keep file + pages loaded for reprint (odd -> even). Auto-deletes after 1 hour.
     showScreen("queue");
   } catch (err) {
     toast(err.message);
