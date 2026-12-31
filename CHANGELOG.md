@@ -1,13 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.3.2 — print odd, then even without reselecting
 
-- Launch film live on the **Local Lab** YouTube channel
-  ([youtube.com/@LocalLabHQ](https://www.youtube.com/@LocalLabHQ)):
-  "PrintBridge — No App. No Ads. No Cloud. Just Print."
-  (https://www.youtube.com/watch?v=CfDDheEjVys), with a new
-  "Just Print." thumbnail. README and website gained Watch sections
-  and channel links.
+- File stays loaded after printing: flip the paper, pick Even only, print again — no reselecting the file
+- Privacy: temporary copy and print history auto-delete after 1 hour; nothing stored permanently, no history on disk
+- Bold mode sends one PDF to CUPS instead of many large JPEGs, fixing queue wedges
 
 ## v0.3.1 — fresh light interface
 
