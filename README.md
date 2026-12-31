@@ -12,6 +12,7 @@ Made by **Surya Alluri**.
 [![Licence](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-orange)](LICENSE-MIT)
 [![RAM](https://img.shields.io/badge/RAM-~12%20MB-orange)](#how-light-is-it)
 [![Website](https://img.shields.io/badge/website-printbridge-orange)](https://surya-alluri.github.io/printbridge/)
+[![YouTube](https://img.shields.io/badge/YouTube-%40LocalLabHQ-red?logo=youtube)](https://www.youtube.com/@LocalLabHQ)
 
 Your Canon printer's own app is buggy. The third-party printing app shows ads.
 PrintBridge is the third option: a tiny Linux app written in **Go** with a **graphical setup wizard**
@@ -24,6 +25,14 @@ job straight to the printer — from the laptop, or from another device's browse
 > the honest architecture that actually works, including from iOS.
 
 ![PrintBridge interface: exact page selection](assets/app-preview.png)
+
+## ▶ Watch the video
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=CfDDheEjVys"><img src="assets/video-thumbnail.png" alt="Watch: PrintBridge — No App. No Ads. No Cloud. Just Print." width="640"></a>
+</p>
+
+<p align="center"><strong><a href="https://www.youtube.com/watch?v=CfDDheEjVys">PrintBridge — No App. No Ads. No Cloud. Just Print.</a></strong> · on the <a href="https://www.youtube.com/@LocalLabHQ">Local Lab YouTube channel</a></p>
 
 ## Features
 

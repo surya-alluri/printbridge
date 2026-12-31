@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Launch film live on the **Local Lab** YouTube channel
+  ([youtube.com/@LocalLabHQ](https://www.youtube.com/@LocalLabHQ)):
+  "PrintBridge — No App. No Ads. No Cloud. Just Print."
+  (https://www.youtube.com/watch?v=CfDDheEjVys), with a new
+  "Just Print." thumbnail. README and website gained Watch sections
+  and channel links.
+
 ## v0.3.1 — fresh light interface
 
 - Calm light colours (soft mint / bright blue), no orange, flat and plain.
