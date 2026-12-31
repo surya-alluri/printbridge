@@ -253,9 +253,21 @@ func (s *store) printerByID(id string) (Printer, bool) {
 	return Printer{}, false
 }
 
+// pruneJobsLocked deletes print history older than 1 hour.
+func (s *store) pruneJobsLocked(now time.Time) {
+	kept := s.jobs[:0]
+	for _, j := range s.jobs {
+		if now.Sub(j.CreatedAt) < historyTTL {
+			kept = append(kept, j)
+		}
+	}
+	s.jobs = kept
+}
+
 func (s *store) addJob(j Job) Job {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.pruneJobsLocked(time.Now())
 	s.jobs = append([]Job{j}, s.jobs...)
 	if len(s.jobs) > 100 {
 		s.jobs = s.jobs[:100]
@@ -278,6 +290,7 @@ func (s *store) updateJob(id string, fn func(*Job)) {
 func (s *store) jobsSnapshot() []Job {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.pruneJobsLocked(time.Now()) // history auto-deletes after 1 hour
 	return append([]Job{}, s.jobs...)
 }
 func (s *store) clearJobs() { s.mu.Lock(); defer s.mu.Unlock(); s.jobs = []Job{} }

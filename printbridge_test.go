@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestIPPEncodeDecodeRoundTrip(t *testing.T) {
@@ -433,5 +434,15 @@ func TestPrivacyNoStoredFilesOrHistory(t *testing.T) {
 	data, _ := json.Marshal(s.cfg)
 	if strings.Contains(string(data), "secret") || strings.Contains(string(data), "retain") {
 		t.Errorf("config persists history/retention: %s", data)
+	}
+}
+
+func TestHistoryExpiresAfterOneHour(t *testing.T) {
+	s := &store{jobs: []Job{}}
+	s.addJob(Job{ID: "old", Name: "old.pdf", CreatedAt: time.Now().Add(-2 * time.Hour)})
+	s.addJob(Job{ID: "new", Name: "new.pdf", CreatedAt: time.Now()})
+	jobs := s.jobsSnapshot()
+	if len(jobs) != 1 || jobs[0].ID != "new" {
+		t.Errorf("history not expired after 1h: %+v", jobs)
 	}
 }
