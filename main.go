@@ -29,13 +29,19 @@ import (
 //go:embed web
 var webFS embed.FS
 
-var version = "0.3.1"
+var version = "0.3.2"
+
+// historyTTL: uploaded file stays re-printable (odd, then even) and
+// print history stays visible for 1 hour, then both auto-delete.
+// Temporary copies only — nothing is stored permanently or on disk history.
+const historyTTL = time.Hour
 
 type server struct {
 	store *store
 	mu    sync.Mutex
 	// uploaded temp files awaiting print, by token
 	uploads map[string][]uploadedFile
+	expiry  map[string]time.Time // token -> auto-delete time
 }
 
 func main() {
@@ -77,7 +83,7 @@ func main() {
 		}
 		return
 	}
-	srv := &server{store: st, uploads: map[string][]uploadedFile{}}
+	srv := &server{store: st, uploads: map[string][]uploadedFile{}, expiry: map[string]time.Time{}}
 	bind := "127.0.0.1"
 	if cfg.LANAccess {
 		bind = "0.0.0.0"
@@ -186,6 +192,30 @@ func (s *server) routes() http.Handler {
 	sub, _ := fs.Sub(webFS, "web")
 	mux.Handle("/", http.FileServer(http.FS(sub)))
 	return mux
+}
+
+// keepUpload (re)arms the 1-hour auto-delete for an upload token.
+// Each print refreshes it, so odd -> flip paper -> even always works.
+func (s *server) keepUpload(token string) {
+	s.mu.Lock()
+	if s.expiry == nil {
+		s.expiry = map[string]time.Time{}
+	}
+	deadline := time.Now().Add(historyTTL)
+	s.expiry[token] = deadline
+	s.mu.Unlock()
+	go func() {
+		time.Sleep(historyTTL)
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if exp, ok := s.expiry[token]; ok && !exp.After(deadline) {
+			if fs, ok := s.uploads[token]; ok {
+				delete(s.uploads, token)
+				deleteUploadFiles(token, fs)
+			}
+			delete(s.expiry, token)
+		}
+	}()
 }
 
 // auth: localhost is always allowed. LAN clients need the PIN when set.
@@ -473,16 +503,7 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.uploads[token] = files
 	s.mu.Unlock()
-	// Clean up abandoned uploads after 10 minutes.
-	go func() {
-		time.Sleep(10 * time.Minute)
-		s.mu.Lock()
-		if fs, ok := s.uploads[token]; ok {
-			delete(s.uploads, token)
-			deleteUploadFiles(token, fs)
-		}
-		s.mu.Unlock()
-	}()
+	s.keepUpload(token) // auto-delete after 1 hour
 	writeJSON(w, map[string]any{"token": token, "files": infos})
 }
 
@@ -518,6 +539,7 @@ func (s *server) handleOpenFile(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.uploads[token] = []uploadedFile{uf}
 	s.mu.Unlock()
+	s.keepUpload(token)
 	info := map[string]any{"name": uf.Name, "kind": uf.Kind, "size": uf.Size}
 	if uf.Kind == "pdf" {
 		info["pages"] = pdfPageCount(abs)
@@ -537,10 +559,10 @@ func (s *server) handlePrint(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	files, ok := s.uploads[in.Token]
-	if ok {
-		delete(s.uploads, in.Token)
-	}
 	s.mu.Unlock()
+	if ok {
+		s.keepUpload(in.Token) // stays loaded for reprint, e.g. even pages next
+	}
 	if !ok || len(files) == 0 {
 		writeErr(w, 400, fmt.Errorf("file expired — select it again"))
 		return
@@ -564,9 +586,8 @@ func (s *server) handlePrint(w http.ResponseWriter, r *http.Request) {
 		detail, ippID, err := executePrint(printRequest{
 			Printer: printer, Settings: in.Settings, Files: files, JobName: jobName,
 		})
-		// Privacy: always delete temp uploads + previews immediately after
-		// sending. Never delete a user's original local file.
-		deleteUploadFiles(in.Token, files)
+		// Privacy: temp copy auto-deletes 1 hour after last print
+		// (keepUpload). Never delete a user's original local file.
 		if err != nil {
 			s.store.updateJob(job.ID, func(j *Job) {
 				j.Status = "failed"
