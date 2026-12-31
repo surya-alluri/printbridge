@@ -6,7 +6,6 @@ package main
 import (
 	"fmt"
 	"image"
-	"image/jpeg"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -297,20 +296,16 @@ func printBoldViaCUPS(lp string, req printRequest, pdfPath string, images []imag
 	s2.PageRange = ""
 	s2.Reverse = false
 	req2.Settings = s2
-	args := cupsArgs(req2, false)
-	for i, p := range pages {
-		path := filepath.Join(dir, fmt.Sprintf("bold-%03d.jpg", i+1))
-		f, err := os.Create(path)
-		if err != nil {
-			return "", err
-		}
-		err = jpeg.Encode(f, p.Img, &jpeg.Options{Quality: 92})
-		f.Close()
-		if err != nil {
-			return "", err
-		}
-		args = append(args, path)
+	args := cupsArgs(req2, true)
+	pdf, err := pagesToPDF(pages)
+	if err != nil {
+		return "", err
 	}
+	path := filepath.Join(dir, "bold.pdf")
+	if err := os.WriteFile(path, pdf, 0o600); err != nil {
+		return "", err
+	}
+	args = append(args, path)
 	out, err := exec.Command(lp, args...).CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("CUPS rejected the job: %s", strings.TrimSpace(string(out)))

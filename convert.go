@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"image"
 	_ "image/gif"
-	_ "image/jpeg"
+	"image/jpeg"
 	_ "image/png"
 	"os"
 	"os/exec"
@@ -331,4 +331,61 @@ func testPagePDF(printerName string) []byte {
 		"github.com/surya-alluri/printbridge",
 	}
 	return buildPDF([][]string{lines}, "PrintBridge test page")
+}
+
+// pagesToPDF embeds page images as JPEGs in ONE PDF. Bold mode sends
+// this single file to CUPS instead of many huge JPEGs in one job,
+// which wedged some queues (imagetoraster failure + retry loop).
+func pagesToPDF(pages []*pageImage) ([]byte, error) {
+	var buf bytes.Buffer
+	offsets := []int{}
+	writeObj := func(body []byte) {
+		offsets = append(offsets, buf.Len())
+		fmt.Fprintf(&buf, "%d 0 obj\n", len(offsets))
+		buf.Write(body)
+		buf.WriteString("\nendobj\n")
+	}
+	buf.WriteString("%PDF-1.4\n")
+	// 1 catalog, 2 pages, then per page: page, content, image.
+	kids := make([]string, len(pages))
+	for i := range pages {
+		kids[i] = fmt.Sprintf("%d 0 R", 3+i*3)
+	}
+	bodies := map[int][]byte{}
+	bodies[1] = []byte("<< /Type /Catalog /Pages 2 0 R >>")
+	bodies[2] = []byte(fmt.Sprintf("<< /Type /Pages /Kids [%s] /Count %d >>", strings.Join(kids, " "), len(pages)))
+	for i, p := range pages {
+		var jpg bytes.Buffer
+		if err := jpeg.Encode(&jpg, p.Img, &jpeg.Options{Quality: 92}); err != nil {
+			return nil, err
+		}
+		b := p.Img.Bounds()
+		w, h := b.Dx(), b.Dy()
+		dpi := p.DPI
+		if dpi <= 0 {
+			dpi = 200
+		}
+		pw, ph := float64(w)*72/float64(dpi), float64(h)*72/float64(dpi)
+		pageObj, contentObj, imgObj := 3+i*3, 4+i*3, 5+i*3
+		bodies[pageObj] = []byte(fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /XObject << /Im0 %d 0 R >> >> /Contents %d 0 R >>", pw, ph, imgObj, contentObj))
+		content := fmt.Sprintf("q %.2f 0 0 %.2f 0 0 cm /Im0 Do Q", pw, ph)
+		bodies[contentObj] = []byte(fmt.Sprintf("<< /Length %d >>\nstream\n%s\nendstream", len(content), content))
+		cs := "/DeviceRGB" // jpeg.Encode always writes colour JPEG
+		var img bytes.Buffer
+		fmt.Fprintf(&img, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /DCTDecode /Length %d >>\nstream\n", w, h, cs, jpg.Len())
+		img.Write(jpg.Bytes())
+		img.WriteString("\nendstream")
+		bodies[imgObj] = img.Bytes()
+	}
+	next := 3 + len(pages)*3
+	for n := 1; n < next; n++ {
+		writeObj(bodies[n])
+	}
+	xref := buf.Len()
+	fmt.Fprintf(&buf, "xref\n0 %d\n0000000000 65535 f \n", next)
+	for _, off := range offsets {
+		fmt.Fprintf(&buf, "%010d 00000 n \n", off)
+	}
+	fmt.Fprintf(&buf, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", next, xref)
+	return buf.Bytes(), nil
 }
